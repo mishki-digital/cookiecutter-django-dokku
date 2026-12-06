@@ -1,0 +1,76 @@
+{% raw %}
+{% load static vite_tags %}
+{% load cms_tags %}
+{% load sekizai_tags %}
+{% load i18n %}
+{% load djangocms_alias_tags %}
+
+{% get_current_language as LANGUAGE_CODE %}
+
+
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+
+<head>
+  <!-- Basic -->
+  <meta charset="utf-8">
+  <title>{% block title %} {% page_attribute "page_title" %} | {{ request.site.name }} {% endblock %}</title>
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="{% static 'assets/favicon/favicon.ico' %}" type="image/x-icon"/>
+  <link rel="apple-touch-icon" href="{% static 'assets/favicon/apple-touch-icon.png' %}">
+
+  <!-- Mobile Metas -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
+  <!-- Web Fonts  -->
+
+  {% block meta %}
+    {% include 'meta/meta.html' %}
+  {% endblock %}
+
+  {% block extra_css %}{% endblock %}
+  {% render_block "css" %}
+
+  {% vite_asset 'default' only='css' %}
+  {% vite_asset_url 'default' 'print' as print_css %}
+  {% if print_css %}<link rel="stylesheet" href="{{ print_css }}" media="print" id="print-css">{% endif %}
+
+
+</head>
+<body>
+
+{% cms_toolbar %}
+
+{% block header %}
+  {% include 'components/header.html' %}
+{% endblock %}
+
+
+{% block content %}
+  <main>
+    {% block main %}
+    {% endblock %}
+  </main>
+{% endblock content %}
+
+{% block footer %}
+  {% include 'components/footer.html' %}
+{% endblock %}
+
+
+{% render_block "js" %}
+
+{% vite_asset 'default' only='js' %}
+
+
+  {% if request.toolbar and request.toolbar.edit_mode_active %}
+  <script>
+      CMS.$(window).on('cms-content-refresh', function () {
+          document.dispatchEvent(new CustomEvent('cms-content-refresh'));
+      });
+  </script>
+  {% endif %}
+
+</body>
+</html>
+{% endraw %}

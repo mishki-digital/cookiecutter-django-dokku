@@ -1,0 +1,95 @@
+// Print stylesheet
+// Loaded with media="print" — only applies when printing or in print preview.
+
+@use "components/fonts";
+
+@page {
+  margin: 2cm 1.5cm;
+}
+
+// ── Hide non-printable elements ──────────────────────────────────────────────
+
+body > header,
+body > footer,
+nav,
+.breadcrumb,
+milton-slider,
+.hero-video,
+video,
+button,
+form,
+.cms-toolbar,
+.newsletter-signup,
+.au-dropdown {
+  display: none !important;
+}
+
+// ── Base typography ──────────────────────────────────────────────────────────
+
+html {
+  font-size: 12pt;
+}
+
+body {
+  color: #000;
+  background: #fff;
+  line-height: 1.5;
+}
+
+// ── Layout ───────────────────────────────────────────────────────────────────
+
+main {
+  width: 100%;
+  max-width: 100%;
+}
+
+// ── Images ───────────────────────────────────────────────────────────────────
+
+img {
+  max-width: 100% !important;
+  height: auto !important;
+  page-break-inside: avoid;
+}
+
+figure {
+  page-break-inside: avoid;
+}
+
+// ── Links: show URL after link text ──────────────────────────────────────────
+
+a[href]::after {
+  content: " (" attr(href) ")";
+  font-size: 0.85em;
+  font-style: italic;
+  word-break: break-all;
+}
+
+// Skip internal anchors and javascript links
+a[href^="#"]::after,
+a[href^="javascript:"]::after {
+  content: "";
+}
+
+// ── Colours: ensure readability ──────────────────────────────────────────────
+
+h1, h2, h3, h4, h5, h6 {
+  color: #000;
+  page-break-after: avoid;
+}
+
+p, li, td, th {
+  color: #000;
+}
+
+// Remove background colors/images
+*:not(img) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+// ── Widows / orphans ─────────────────────────────────────────────────────────
+
+p, h2, h3 {
+  orphans: 3;
+  widows: 3;
+}

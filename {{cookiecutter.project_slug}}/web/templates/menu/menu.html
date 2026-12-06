@@ -1,0 +1,12 @@
+{% raw %}{% load menu_tags %}
+
+{% for child in children %}
+<li dropdown-level="{{ child.level }}"{% if child.children %}dropdown{% endif %} class="child{% if child.selected %} selected{% endif %}{% if child.ancestor %} ancestor{% endif %}{% if child.sibling %} sibling{% endif %}{% if child.descendant %} descendant{% endif %}{% if child.children %} parent{% endif %}">
+	<a {% if child.children %}dropdown-trigger{% endif %} href="{{ child.attr.redirect_url|default:child.get_absolute_url }}">{{ child.get_menu_title }}</a>
+	{% if child.children %}
+	<ul dropdown-content>
+		{% show_menu from_level to_level extra_inactive extra_active template "" "" child %}
+	</ul>
+	{% endif %}
+</li>
+{% endfor %}{% endraw %}

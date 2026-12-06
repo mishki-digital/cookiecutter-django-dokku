@@ -1,0 +1,19 @@
+@use 'sass:color';
+
+:root {
+  --color-background-01: white;
+  --color-foreground-01: #5d808d;
+  --color-highlight-01: black;
+
+  --color-background-02: #5d808d;
+  --color-foreground-02: white;
+  --color-highlight-02: black;
+
+  --color-border: var(--color-foreground-01);
+  --color-error: red;
+
+  &[data-theme="dark"] {
+
+  }
+}
+

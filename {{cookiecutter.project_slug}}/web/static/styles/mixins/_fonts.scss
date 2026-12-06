@@ -1,0 +1,114 @@
+@mixin font-h1 {
+  font-size: var(--font-size-h1);
+  font-weight: normal;
+  margin: 1em 0;
+}
+
+@mixin font-h1-bold {
+  & {
+    @include font-h1;
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+@mixin font-h2 {
+  font-size: var(--font-size-h2);
+  font-weight: normal;
+  margin: 1em 0;
+}
+
+@mixin font-h2-bold {
+  @include font-h2;
+  & {font-weight: var(--font-weight-bold)};
+}
+
+@mixin font-h3 {
+  font-size: var(--font-size-h3);
+  font-weight: normal;
+  margin: 1em 0;
+}
+
+@mixin font-h4-bold {
+  @include font-h4;
+  & {font-weight: var(--font-weight-bold)};
+}
+
+@mixin font-h4 {
+  font-size: var(--font-size-h4);
+  font-weight: normal;
+  margin: 1em 0;
+}
+
+@mixin font-h4-bold {
+  @include font-h4;
+  & {
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+@mixin font-h5 {
+  font-size: var(--font-size-h5);
+  font-weight: normal;
+  margin: 1em 0;
+}
+
+@mixin font-h5-bold {
+  @include font-h5;
+  & {
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+@mixin font-h6 {
+  font-size: var(--font-size-h6);
+  font-weight: normal;
+  margin: 1em 0;
+}
+
+@mixin font-h6-light {
+  @include font-h6;
+  & { font-weight: var(--font-weight-light) }
+}
+
+@mixin font-h6-bold {
+  @include font-h6;
+  & {
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+
+@mixin font-title {
+  & {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-title);
+    line-height: 1em;
+  }
+}
+
+@mixin font-title-large {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-title-large);
+  line-height: 1em;
+}
+
+@mixin font-button {
+  font-size: var(--font-size);
+  line-height: 1em;
+}
+
+@mixin font-button-large {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-h3);
+  line-height: 21.6px;
+}
+
+@mixin highlight-01 {
+  color: var(--color-highlight-01);
+  text-decoration: underline;
+}
+
+@mixin highlight-02 {
+  color: var(--color-highlight-02);
+  text-decoration: underline;
+}

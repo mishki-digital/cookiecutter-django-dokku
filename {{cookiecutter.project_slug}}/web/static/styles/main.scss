@@ -1,0 +1,67 @@
+@use 'utils/cms';
+@use 'vendor/normalize';
+
+@use "variables";
+@use "mixins";
+
+@use 'components/card';
+@use 'components/collapsible';
+@use 'components/dropdown';
+@use 'components/fonts';
+@use 'components/footer';
+@use 'components/forms';
+@use 'components/header';
+@use 'components/hero';
+@use 'components/menu';
+@use 'components/section';
+@use 'components/slider';
+// Last, so a responsive rule wins over a component's own style.
+@use 'components/responsive-rules';
+
+
+:root {
+  --header-height: 88px;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  @include mixins.header-behavior($fixed: true, $floating: true);
+  --header-height: 138px;
+  --cms-toolbar-height: 0px;
+
+  &.cms-toolbar-expanded {
+    --cms-toolbar-height: 46px;
+  }
+
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family-base), sans-serif;
+  @include mixins.theme-01;
+  overflow-x: hidden;
+}
+
+img {
+  vertical-align: bottom;
+  width: 100%;
+  height: auto;
+}
+
+
+a {
+  color: var(--color-foreground);
+  text-decoration: none;
+  &:hover {
+    color: var(--color-highlight);
+  }
+}
+
+

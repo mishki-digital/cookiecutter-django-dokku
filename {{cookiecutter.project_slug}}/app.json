@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "dokku": {
+      "predeploy": "python /web/manage.py migrate --noinput",
+      "postdeploy": "python /web/manage.py collectstatic --noinput"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  }
+}

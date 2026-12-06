@@ -1,0 +1,118 @@
+@use "responsive" as *;
+
+
+/// container mixin
+@mixin container($max-width: var(--container-max-width)) {
+  margin-right: auto;
+  margin-left: auto;
+  padding-left: var(--container-padding);
+  padding-right: var(--container-padding);
+
+  @if $max-width {
+    max-width: $max-width;
+  } @else {
+    max-width: var(--container-max-width);
+  }
+}
+
+
+@function inner-container-margin($negative: false) {
+  $calculated-padding: calc((100vw - var(--container-max-width)) / 2);
+  $normal-padding: var(--container-padding);
+
+  @if $negative {
+    @return calc(max(#{$normal-padding}, #{$calculated-padding}) * -1);
+  }
+
+  @return max(#{$normal-padding}, #{$calculated-padding});
+}
+
+
+@mixin inner-container {
+  padding-left: inner-container-margin();
+  padding-right: inner-container-margin();
+}
+
+
+@mixin header-behavior($fixed: false, $floating: false) {
+  @if $fixed {
+    body {
+      @if $floating {
+        padding-top: var(--header-height);
+      }
+
+      & > header {
+        position: fixed;
+        top: var(--cms-toolbar-height, 0);
+        left: 0;
+        right: 0;
+        z-index: 50;
+      }
+    }
+  }
+}
+
+@mixin row($column-count: false, $justify: false) {
+  display: grid;
+  grid-column: 1/-1;
+  width: 100%;
+
+  @if $column-count {
+    grid-template-columns: repeat($column-count, 1fr);
+    grid-auto-flow: unset;
+  } @else {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  @if $justify {
+    justify-content: $justify;
+  }
+
+  grid-column-gap: var(--gap);
+
+  @include small(down) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@mixin column($width: false, $offset: false) {
+  display: flex;
+  flex-direction: column;
+
+  // gap: var(--gap);
+  align-items: start;
+
+  @include small(down) {
+    display: block;
+  }
+
+  @if $width {
+    grid-column: span $width;
+  }
+
+  @if $offset {
+    grid-column-start: $offset;
+  }
+}
+
+@mixin container-grid-template {
+  --container-margin: #{inner-container-margin()};
+  --container-template-columns: var(--container-margin) repeat(8, 1fr) var(--container-margin);
+  gap: var(--gap);
+}
+
+@mixin grid-main() {
+  @include inner-container;
+  @include row($column-count: 8);
+}
+
+@mixin subgrid($start: 1, $end: -1) {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column-start: $start;
+  grid-column-end: $end;
+}
+
+

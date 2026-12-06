@@ -1,0 +1,33 @@
+@use "mixins";
+@use "vendor/normalize";
+@use "components/fonts";
+
+body {
+  line-height: 1.2em;
+  padding: 12px;
+}
+
+.cke_panel_container {
+  body {
+    padding: 0;
+  }
+}
+
+h1.cke_panel_grouptitle {
+  text-transform: none;
+  line-height: unset;
+  margin: 0;
+  padding: 8px;
+  font-size: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: normal;
+}
+
+
+hr {
+  border: none;
+  height: 1px;
+  background-color: #ccc;
+  margin: 0;
+  padding: 0;
+}

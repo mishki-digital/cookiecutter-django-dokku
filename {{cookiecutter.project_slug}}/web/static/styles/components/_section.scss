@@ -1,0 +1,44 @@
+@use "../mixins";
+
+// Milton's Section plugin renders
+//
+//   <section class="section section-type-… section-theme-…">
+//     <div class="section-background"></div>
+//     <div class="section-inner">…</div>
+//   </section>
+//
+// milton.css gives the band its vertical padding and limits .section-inner to
+// the container width (see the --milton-* properties in
+// variables/_structure.scss). The types and themes an editor can pick are
+// listed in settings/sections/milton.py and styled here.
+
+// Section types
+
+.section-type-narrow > .section-inner {
+  max-width: calc(var(--container-max-width) * 0.75 + 2 * var(--container-padding));
+}
+
+.section-type-full-width > .section-inner {
+  max-width: none;
+  padding-inline: 0;
+}
+
+// Section themes
+
+.section-theme-surface-01 {
+  @include mixins.theme-01;
+}
+
+.section-theme-surface-02 {
+  @include mixins.theme-02;
+}
+
+// The page title band of templates/cms/standard_with_title.html. It is not a
+// plugin, so it lines itself up with the sections' content.
+
+.header-section {
+  @include mixins.inner-container;
+
+  padding-top: var(--spacing-large);
+  padding-bottom: var(--spacing-large);
+}

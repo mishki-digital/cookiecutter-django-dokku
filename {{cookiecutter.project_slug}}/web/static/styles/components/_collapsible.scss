@@ -1,0 +1,20 @@
+// Milton's Collapsible plugin renders a custom element, which has the
+// attribute "open" while it is open:
+//
+//   <milton-collapsible class="collapsible" open>
+//     <div slot="trigger" class="collapsible-trigger">…</div>
+//     <div class="collapsible-content">…</div>
+//   </milton-collapsible>
+
+.collapsible {
+  border-bottom: var(--border);
+
+  .collapsible-trigger {
+    color: var(--color-foreground);
+    cursor: pointer;
+  }
+
+  &[open] .collapsible-trigger {
+    color: var(--color-highlight);
+  }
+}

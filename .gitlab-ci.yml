@@ -1,0 +1,57 @@
+image: python:3.12-slim
+
+stages:
+  - lint
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+# Stage 1: Validate that the cookiecutter template bakes correctly
+bake_test:
+  stage: lint
+  before_script:
+    - pip install -r requirements-dev.txt
+  script:
+    - pytest test.py -v
+
+# Stage 2: Full integration test of the generated Django project
+integration_test:
+  stage: test
+  services:
+    - postgres:16-alpine
+  variables:
+    POSTGRES_DB: testproject_db
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    POSTGRES_HOST_AUTH_METHOD: trust
+    DJANGO_SETTINGS_MODULE: settings.local
+    DATABASE_URL: "postgres://postgres:postgres@postgres:5432/testproject_db"
+  before_script:
+    # Install system dependencies (git needed by post_gen_project.py hook)
+    - apt-get update -qq && apt-get install -y -qq git > /dev/null
+    - git config --global user.email "ci@example.com"
+    - git config --global user.name "CI"
+    # Install cookiecutter tools and bake the template
+    - pip install -r requirements-dev.txt
+    - >
+      cookiecutter . --no-input
+      --output-dir /tmp/test-output
+      full_name="CI Test User"
+      email="ci@example.com"
+      project_name="testproject"
+      project_short_description="CI integration test project"
+    # Install the generated project's dependencies
+    - pip install -r /tmp/test-output/testproject/requirements/test.txt
+  script:
+    - cd /tmp/test-output/testproject
+    # Run Django system checks
+    - python web/manage.py check
+    # Apply all migrations
+    - python web/manage.py migrate
+    # Run the full test suite
+    - pytest web -v --create-db

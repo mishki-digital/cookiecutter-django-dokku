@@ -1,0 +1,7 @@
+# Local development dependencies go here
+-r base.txt
+
+django-debug-toolbar~=4.4
+black~=24.10
+
+

@@ -1,0 +1,28 @@
+{
+  "name": "{{ cookiecutter.project_slug }}",
+  "private": true,
+  "version": "1.0.0",
+  "description": "{{ cookiecutter.project_name }} Frontend Dev Environment",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "preview": "vite preview",
+    "format": "biome format --write web/static/scripts/ *.ts *.json",
+    "lint": "biome lint --write web/static/scripts/ *.ts *.json",
+    "check": "biome check --write web/static/scripts/ *.ts *.json",
+    "biome:ci": "biome ci web/static/scripts/ *.ts *.json",
+    "stylelint": "stylelint --fix \"web/static/styles/**/*.scss\"",
+    "stylelint:ci": "stylelint \"web/static/styles/**/*.scss\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.8.3",
+    "autoprefixer": "^10.4.23",
+    "sass": "^1.97.3",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard-scss": "^13.1.0",
+    "vite": "^7.3.1"
+  }
+}

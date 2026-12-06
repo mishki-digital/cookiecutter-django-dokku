@@ -1,0 +1,50 @@
+{% raw %}{% load menu_tags %}
+{% load static %}
+{% load cms_tags %}
+{% load sekizai_tags %}
+
+<header>
+    <div class="header-background"></div>
+    <div class="inner">
+
+        <div class="brand">
+            <a class="desktop" href="/"><img src="{% static 'assets/images/brand_logo.svg' %}"></a>
+        </div>
+
+        <div class="navbar">
+            <ul id="menu" class="menu">
+                {% show_menu 0 100 100 100 'menu/menu.html' %}
+            </ul>
+        </div>
+
+        <div class="language-chooser">
+            {% language_chooser %}
+        </div>
+
+        <div class="search">
+          <div class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 31.749999 31.749999" xmlns="http://www.w3.org/2000/svg"
+             xmlns:svg="http://www.w3.org/2000/svg">
+            <defs id="defs1" />
+            <g id="layer1">
+              <ellipse
+                 style="fill:none;stroke:currentColor;stroke-width:1.84679161;stroke-dasharray:none;stroke-opacity:1"
+                 id="path3"
+                 cx="12.55239"
+                 cy="12.595416"
+                 rx="11.27895"
+                 ry="11.285755" />
+              <path
+                 style="fill:none;stroke:currentColor;stroke-width:1.84679161;stroke-dasharray:none;stroke-opacity:1"
+                 d="m 20.431114,20.690185 9.915305,9.681843"
+                 id="path4" />
+            </g>
+          </svg>
+          </div>
+        </div>
+
+        <div class="hamburger-menu">
+        </div>
+
+    </div>
+</header>{% endraw %}

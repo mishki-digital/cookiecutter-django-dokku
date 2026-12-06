@@ -1,0 +1,35 @@
+@use "../mixins";
+
+ul.menu {
+  display: flex;
+  flex-direction: row;
+  list-style: none;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  gap: var(--spacing-large);
+
+  li {
+    margin: 0;
+    white-space: nowrap;
+
+    &.parent {
+      ul {
+        display: none;
+      }
+    }
+
+    &.child {
+      padding: var(--spacing-slim) 0;
+    }
+
+
+
+    &.ancestor, &.active {
+      & > a {
+        @include mixins.highlight-01;
+      }
+    }
+  }
+}
+

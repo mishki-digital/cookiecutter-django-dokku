@@ -1,0 +1,7 @@
+@use "../mixins/colors";
+
+.card {
+  padding: var(--spacing);
+  border-radius: var(--border-radius);
+  @include colors.theme-02;
+}

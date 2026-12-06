@@ -1,0 +1,254 @@
+{% raw %}{% extends 'base.html' %}
+{% load cms_tags static menu_tags %}
+{% load sekizai_tags %}
+
+
+{% block main %}
+
+    <!-- HTML5 Kitchen sink by @dbox -->
+    <header>
+        <div class="header-background"></div>
+        <div class="inner">
+
+            <div class="brand">
+                <a class="desktop" href="/"><img src="{% static 'assets/images/brand_logo.svg' %}"></a>
+            </div>
+
+            <div class="navbar">
+                <ul id="menu" class="menu">
+                    {% show_menu 0 100 100 100 'menu/menu.html' %}
+                </ul>
+            </div>
+
+            <div class="language-chooser">
+                {% language_chooser %}
+            </div>
+
+            <div class="search">
+              <div class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 31.749999 31.749999" xmlns="http://www.w3.org/2000/svg"
+                 xmlns:svg="http://www.w3.org/2000/svg">
+                <defs id="defs1" />
+                <g id="layer1">
+                  <ellipse
+                     style="fill:none;stroke:currentColor;stroke-width:1.84679161;stroke-dasharray:none;stroke-opacity:1"
+                     id="path3"
+                     cx="12.55239"
+                     cy="12.595416"
+                     rx="11.27895"
+                     ry="11.285755" />
+                  <path
+                     style="fill:none;stroke:currentColor;stroke-width:1.84679161;stroke-dasharray:none;stroke-opacity:1"
+                     d="m 20.431114,20.690185 9.915305,9.681843"
+                     id="path4" />
+                </g>
+              </svg>
+              </div>
+            </div>
+
+            <div class="hamburger-menu">
+            </div>
+
+        </div>
+
+    </header>
+
+    <section>
+      <div class="section-header">
+        Headers
+      </div>
+      <hgroup>
+          <h1>H1 HTML5 Kitchen Sink</h1>
+          <h2>H2 Back in my quaint <a href='#'>garden</a></h2>
+          <h3>H3 Jaunty <a href='#'>zinnias</a> vie with flaunting phlox</h3>
+          <h4>H4 Five or six big jet planes zoomed quickly by the new tower.</h4>
+          <h5>H5 Expect skilled signwriters to use many jazzy, quaint old alphabets effectively.</h5>
+          <h6>H6 Pack my box with five dozen liquor jugs.</h6>
+      </hgroup>
+
+    </section>
+
+
+    <section>
+      <div class="section-header">
+        Typography
+      </div>
+            <article>
+                <p>This paragraph is nested inside an article. It contains many different, sometimes useful, <a
+                        href="https://www.w3schools.com/tags/">HTML5 tags</a>. Of course there are classics like
+                    <em>emphasis</em>, <strong>strong</strong>, and <small>small</small> but there are many others as
+                    well. Hover
+                    the following text for abbreviation tag: <abbr title="abbreviation">abbr</abbr>. Similarly, you can
+                    use
+                    acronym tag like this: <acronym title="For The Win">ftw</acronym>. You can define
+                    <del>deleted text</del>
+                    which often gets replaced with
+                    <ins>inserted</ins>
+                    text.
+                </p>
+                <p>You can also use <kbd>keyboard text</kbd>, which sometimes is styled similarly to the
+                    <code>&lt;code&gt;</code> or <samp>samp</samp> tags. Even more specifically, there is a tag just for
+                    <var>variables</var>.
+                    Not to be mistaken with blockquotes
+                    below, the quote tag lets you denote something as <q>quoted text</q>. Lastly don't forget the sub
+                    (H<sub>2</sub>O) and sup (E = MC<sup>2</sup>) tags. </p>
+            </article>
+            <aside>This is an aside.</aside>
+            <footer>This is footer for this section</footer>
+    </section>
+
+
+    <section>
+            <blockquote>
+                <p>Blockquote: I quickly explained that many big jobs involve few hazards</p>
+            </blockquote>
+            <blockquote>
+                <p>This is a mult-line blockquote with a cite reference. People think focus means saying yes to the
+                    thing you’ve
+                    got to focus on. But that’s not what it means at all. It means saying no to the hundred other good
+                    ideas that
+                    there are. You have to pick
+                    carefully. I’m actually as proud of the things we haven’tdone as the things I have done. Innovation
+                    is saying
+                    no to 1,000 things.
+                    <cite>Steve Jobs – Apple Worldwide Developers’ Conference, 1997</cite>
+                </p>
+            </blockquote>
+    </section>
+
+
+    <section>
+            <table>
+                <caption>Tables can have captions now.</caption>
+                <tbody>
+                <tr>
+                    <th>Person</th>
+                    <th>Number</th>
+                    <th>Third Column</th>
+                </tr>
+                <tr>
+                    <td>Someone Lastname</td>
+                    <td>900</td>
+                    <td>Nullam quis risus eget urna mollis ornare vel eu leo.</td>
+                </tr>
+                <tr>
+                    <td><a href="#">Person Name</a></td>
+                    <td>1200</td>
+                    <td>Vestibulum id ligula porta felis euismod semper. Donec ullamcorper nulla non metus auctor
+                        fringilla.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Another Person</td>
+                    <td>1500</td>
+                    <td>Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Nullam id dolor id nibh
+                        ultricies
+                        vehicula ut id elit.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Last One</td>
+                    <td>2800</td>
+                    <td>Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Cras mattis consectetur purus sit
+                        amet
+                        fermentum.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+    </section>
+
+
+    <section>
+            <dl>
+                <dt>Definition List Title</dt>
+                <dd>Definition list division.</dd>
+                <dt>Kitchen Sink</dt>
+                <dd>Used in expressions to describe work in which all conceivable (and some inconceivable) sources have
+                    been
+                    mined. In this case, a bunch of markup.
+                </dd>
+                <dt>aside</dt>
+                <dd>Defines content aside from the page content</dd>
+                <dt>blockquote</dt>
+                <dd>Defines a section that is quoted from another source</dd>
+            </dl>
+    </section>
+
+
+    <section>
+        <ul>
+            <li>Unordered List item one
+                <ul>
+                    <li>Nested list item</li>
+                    <li>Another nested list item</li>
+                </ul>
+            </li>
+            <li>List item two</li>
+            <li>List item three</li>
+            <li>List item four</li>
+        </ul>
+        <ol>
+            <li>Ordered List item one
+                <ol>
+                    <li>Nested list item</li>
+                    <li>Another nested list item</li>
+                </ol>
+            </li>
+            <li>List item two</li>
+            <li>List item three</li>
+            <li>List item four</li>
+        </ol>
+    </section>
+
+
+        <section>
+            <address>1 Infinite Loop<br>
+                Cupertino, CA 95014<br>
+                United States
+            </address>
+        </section>
+        <section>
+    <pre>
+pre {
+  display: block;
+  padding: 7px;
+  background-color: #F5F5F5;
+  border: 1px solid #E1E1E8;
+  border-radius: 3px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: Menlo, Monaco;
+  line-height: 160%;
+}</pre>
+
+        </section>
+
+  <section>
+   <div class="section-header">
+     Image as Figure with Caption
+   </div>
+
+          <figure>
+            <img src="https://i.discogs.com/NXqv5TIbzbVJJjdGf43u9dCFys9sYh69PpgWLpYxvPQ/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI0NjEy/NDktMTI4NTM0NTMw/Mi5qcGVn.jpeg">
+            <figcaption>Fig1. Lô Borges record cover from <a
+                    href="https://www.discogs.com/release/2461249-L%C3%B4-Borges-L%C3%B4-Borges">discogs.com</a>
+            </figcaption>
+        </figure>
+
+  </section>
+
+
+    <section>
+
+      {{ form }}
+
+
+    </section>
+
+
+    <!-- end kitchen sink -->
+
+
+{% endblock %}{% endraw %}
+

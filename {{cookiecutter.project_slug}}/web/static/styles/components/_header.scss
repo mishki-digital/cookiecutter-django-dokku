@@ -1,0 +1,61 @@
+@use "../mixins";
+
+header {
+  position: relative;
+  @include mixins.inner-container();
+
+  .header-background {
+    position: absolute;
+    inset: 0;
+
+  }
+
+  .inner {
+    height: var(--header-height);
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+  }
+
+  .navbar {
+    display: flex;
+    flex-direction: row;
+    gap: var(--gap);
+    flex-grow: 4;
+  }
+
+  ul {
+      margin: 0;
+      padding: 0;
+
+      li {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+  }
+
+  .search {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    .search-icon {
+      cursor: pointer
+    }
+  }
+
+  .language-chooser {
+    display: flex;
+    align-items: center;
+  }
+
+  .hamburger-menu {
+    @include mixins.medium(up) {
+      display: none;
+    }
+  }
+
+}

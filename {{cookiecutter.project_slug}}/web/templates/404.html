@@ -1,0 +1,19 @@
+{% raw %}{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Page not found" %} | {{ request.site.name }}{% endblock %}
+
+{% block main %}
+
+    <section class="header-section">
+      <div class="inner">
+        <h1>{% trans "We couldn't find that page." %}</h1>
+      </div>
+    </section>
+
+    <section class="error-body">
+      <p>{% trans "The page you were looking for has moved, been renamed, or never existed." %}</p>
+      <p><a href="/">{% trans "Back to home" %}</a></p>
+    </section>
+
+{% endblock %}{% endraw %}

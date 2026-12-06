@@ -1,0 +1,29 @@
+@use "../mixins";
+
+// Milton's Hero plugin renders
+//
+//   <div class="hero hero-full-height hero-theme-…">
+//     <div class="hero-media">image and/or video</div>
+//     <div class="hero-content">…</div>
+//   </div>
+//
+// milton.css puts the media behind the content and handles the full height.
+// With a link, an <a class="hero-link"> wraps .hero-content.
+
+// The content fills the hero, so it can be centred in a full-height one.
+.hero,
+.hero-link {
+  display: grid;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10% 22%;
+
+  @include mixins.small(down) {
+    padding: var(--spacing-large) var(--container-padding);
+  }
+}

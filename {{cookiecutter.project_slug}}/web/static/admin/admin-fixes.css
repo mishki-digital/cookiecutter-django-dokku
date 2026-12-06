@@ -1,0 +1,14 @@
+
+form .form-row .filer-dropzone span.filerFile.js-file-selector > a:first-child {
+    padding-top: 0 !important;
+    float: left;
+}
+form .form-row .filer-dropzone .filerFile img {
+  width: 80px!important;
+  height: unset!important;
+  object-fit: cover!important;
+}
+
+.add-another::before, .add-related::before, .change-related::before, .delete-related::before, .view-related::before {
+  display: none!important;
+}

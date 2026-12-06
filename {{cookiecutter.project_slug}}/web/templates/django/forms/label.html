@@ -1,0 +1,2 @@
+{% raw %}{% if use_tag %}<{{ tag }}{% include 'django/forms/attrs.html' %}>{{ label }}{% if field.help_text %}<i class="fas fa-question-circle" data-help-text="{{ field.auto_id }}_helptext"></i>{% endif %}</{{ tag }}>{% else %}{{ label }}{% endif %}
+{% endraw %}

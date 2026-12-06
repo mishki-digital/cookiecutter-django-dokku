@@ -1,0 +1,108 @@
+{% raw %}{% comment %}
+Intentionally standalone — does not extend base.html. A 500 may be caused
+by a DB outage or a broken template tag, and inheriting the full layout
+could trigger a recursive failure. Keep this template free of CMS tags,
+context-processor lookups, and template tags like url / trans / static so
+it renders even when nothing else does.
+{% endcomment %}<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Server-Fehler / Server error</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fafafa;
+      --fg: #1d1d1b;
+      --muted: #6b6b68;
+      --accent: #1d1d1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1d1d1b; --fg: #fafafa; --muted: #a8a8a3; --accent: #fafafa; }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.5rem;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 36rem;
+      width: 100%;
+      text-align: center;
+    }
+    .code {
+      font-size: clamp(4rem, 18vw, 9rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0 0 0.75rem;
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(1.25rem, 3.5vw, 1.75rem);
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+    }
+    p {
+      margin: 0.25rem 0;
+      color: var(--muted);
+    }
+    .lang-divider {
+      display: block;
+      margin: 1.5rem auto;
+      width: 3rem;
+      height: 1px;
+      background: var(--muted);
+      opacity: 0.4;
+      border: 0;
+    }
+    .actions {
+      margin-top: 2rem;
+    }
+    .actions a {
+      display: inline-block;
+      padding: 0.65rem 1.25rem;
+      border: 2px solid var(--accent);
+      border-radius: 10.5px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.85rem;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .actions a:hover,
+    .actions a:focus {
+      background: var(--accent);
+      color: var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="code" aria-hidden="true">500</p>
+
+    <h1 lang="de">Es ist etwas schiefgelaufen.</h1>
+    <p lang="de">Auf unserer Seite ist ein Fehler aufgetreten. Bitte versuchen Sie es in einem Moment erneut.</p>
+
+    <hr class="lang-divider" aria-hidden="true">
+
+    <h1 lang="en">Something went wrong.</h1>
+    <p lang="en">An error occurred on our end. Please try again in a moment.</p>
+
+    <div class="actions">
+      <a href="/">Home</a>
+    </div>
+  </main>
+</body>
+</html>{% endraw %}

@@ -1,0 +1,131 @@
+// Milton's Slider plugin renders a custom element around a Swiper instance:
+//
+//   <milton-slider class="slider">
+//     <div class="swiper slider-viewport">
+//       <div class="swiper-wrapper slider-track">
+//         <div class="swiper-slide slide">…</div>
+//       </div>
+//     </div>
+//     <button class="slider-button slider-button-prev">Previous</button>
+//     <button class="slider-button slider-button-next">Next</button>
+//     <div class="slider-pagination">
+//       <button class="slider-bullet slider-bullet-active">1</button>
+//     </div>
+//   </milton-slider>
+//
+// milton.css ships the mechanics only. The buttons and the pagination are
+// plain elements, styled here.
+
+.slider {
+  --slider-control-size: 2.5rem;
+}
+
+// Navigation: round buttons over the slides, with a chevron for their text.
+
+.slider-button {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: var(--slider-control-size);
+  height: var(--slider-control-size);
+  padding: 0;
+  border: var(--border);
+  border-radius: 50%;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  cursor: pointer;
+  transform: translateY(-50%);
+
+  // The text stays for screen readers.
+  font-size: 0;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: auto;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+  }
+
+  &:hover {
+    color: var(--color-highlight);
+  }
+}
+
+.slider-button-prev {
+  left: var(--spacing-slim);
+
+  &::before {
+    transform: translateX(2px) rotate(-135deg);
+  }
+}
+
+.slider-button-next {
+  right: var(--spacing-slim);
+
+  &::before {
+    transform: translateX(-2px) rotate(45deg);
+  }
+}
+
+// At the first or the last slide.
+.slider-button-disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+// All slides fit, so there is nothing to slide.
+.slider-button-locked {
+  display: none;
+}
+
+// Pagination: one dot per slide position, below the slides.
+
+.slider-pagination {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-slim);
+  margin-top: var(--spacing);
+}
+
+.slider-bullet {
+  width: 0.75rem;
+  height: 0.75rem;
+  padding: 0;
+  border: var(--border);
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+
+  // The number stays for screen readers.
+  font-size: 0;
+}
+
+.slider-bullet-active {
+  background-color: var(--color-foreground);
+}
+
+// Slides: the content lies over the image.
+
+.slide-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--spacing);
+}
+
+.slide-caption {
+  padding: var(--spacing-slim) var(--spacing);
+}
+
+// Slide themes (MILTON_SLIDE_THEMES), for example a darkened image:
+//
+// .slide-theme-darken .slide-media::after {
+//   content: "";
+//   position: absolute;
+//   inset: 0;
+//   background-color: #1d1d1d;
+//   opacity: 0.4;
+// }

@@ -1,0 +1,29 @@
+{
+  "index.js": {
+    "file": "main.js",
+    "name": "main",
+    "src": "index.js",
+    "isEntry": true,
+    "css": [
+      "main.css"
+    ]
+  },
+  "styles/ckeditor.scss": {
+    "file": "ckeditor.css",
+    "src": "styles/ckeditor.scss",
+    "isEntry": true,
+    "name": "ckeditor",
+    "names": [
+      "ckeditor.css"
+    ]
+  },
+  "styles/print.scss": {
+    "file": "print.css",
+    "src": "styles/print.scss",
+    "isEntry": true,
+    "name": "print",
+    "names": [
+      "print.css"
+    ]
+  }
+}

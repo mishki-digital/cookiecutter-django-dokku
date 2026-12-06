@@ -1,0 +1,5 @@
+cookiecutter~=2.6
+pytest-cookies~=0.7
+jinja2_time
+pytest
+pyyaml~=6.0

@@ -1,0 +1,21 @@
+{% raw %}
+{% load i18n parler_tags  menu_tags %}
+
+
+<div class="language">
+  {% for lang_code, title in LANGUAGES %}
+    {% get_translated_url lang_code as tr_url %}
+
+    <a class="{% if current_language == lang_code %} active{% endif %}"
+       href="{{tr_url}}"
+       title="{% trans "Change to language:" %} {{ title }}">
+      {{ lang_code|upper }}
+    </a>
+
+    {% if not forloop.last %} <span class="separator"></span>  {% endif %}
+
+  {% endfor %}
+</div>
+
+
+{% endraw %}
