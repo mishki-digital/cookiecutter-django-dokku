@@ -20,6 +20,16 @@ all_tests:
     # milton is installed from its git repository
     - apt-get update -qq && apt-get install -y -qq git > /dev/null
     - uv sync --locked
+    # web/static/styles/_milton.scss must match MILTON_BREAKPOINTS
+    - uv run python web/manage.py milton_scss web/static/styles/_milton.scss --check
     - uv run python web/manage.py migrate
     - uv run pytest web
     
+
+stylelint:
+  stage: test
+  image: node:22-slim
+  services: []
+  script:
+    - npm install --no-audit --no-fund
+    - npm run stylelint:ci

@@ -239,6 +239,13 @@ task deploy_docs, "build the editor guide and upload it to the server (/admin/do
     local(&"rsync -a --delete ./docs/build/html/ {user}@{ip}:{remote_docs_dir}/")
 
 
+## ---------------------------------------------------------------- styles
+
+task milton_scss, "write MILTON_BREAKPOINTS to web/static/styles/_milton.scss":
+    requireNoExtraArgs()
+    local("uv run python web/manage.py milton_scss web/static/styles/_milton.scss --settings=settings.local")
+
+
 ## ---------------------------------------------------------------- remote admin
 
 task manage, "run a manage.py command: nim manage robot.nims [env] \"<command>\"":

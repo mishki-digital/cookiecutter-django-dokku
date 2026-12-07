@@ -2,7 +2,8 @@
 
 header {
   position: relative;
-  @include mixins.inner-container();
+
+  @include mixins.inner-container;
 
   .header-background {
     position: absolute;
@@ -42,6 +43,7 @@ header {
     display: flex;
     justify-content: center;
     align-items: center;
+
     .search-icon {
       cursor: pointer
     }

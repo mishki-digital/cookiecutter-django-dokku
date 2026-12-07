@@ -1,6 +1,7 @@
 @mixin theme-01 {
   background-color: var(--color-background-01);
   color: var(--color-foreground-01);
+
   --color-background: var(--color-background-01);
   --color-foreground: var(--color-foreground-01);
   --color-highlight: var(--color-highlight-01)
@@ -9,6 +10,7 @@
 @mixin theme-02 {
   background-color: var(--color-background-02);
   color: var(--color-foreground-02);
+
   --color-background: var(--color-background-02);
   --color-foreground: var(--color-foreground-02);
   --color-highlight: var(--color-highlight-02)
@@ -17,6 +19,7 @@
 @mixin theme-03 {
   background-color: var(--color-background-03);
   color: var(--color-foreground-03);
+
   --color-highlight: var(--color-highlight-03);
   --color-background: var(--color-background-03);
   --color-foreground: var(--color-foreground-03);

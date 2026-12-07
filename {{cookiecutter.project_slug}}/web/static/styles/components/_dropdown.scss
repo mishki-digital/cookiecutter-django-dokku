@@ -4,7 +4,7 @@
   position: relative;
 
   [dropdown-trigger] {
-      &:after {
+      &::after {
         // trigger triangle
         display: inline-block;
         margin-left: .255em;
@@ -15,24 +15,6 @@
         border-bottom: 0;
         border-left: .3em solid transparent;
       }
-  }
-
-  [dropdown-level="1"] {
-    [dropdown-trigger] {
-      &:after {
-        transform: rotate(-90deg);
-        margin-left: 2em;
-      }
-    }
-
-    [dropdown-content] {
-      top: -1em;
-      left: calc(100% + 1.5em);
-    }
-  }
-
-  [dropdown-level="2"] {
-
   }
 
   [dropdown-content] {
@@ -62,6 +44,19 @@
     }
   }
 
+  [dropdown-level="1"] {
+    [dropdown-trigger] {
+      &::after {
+        transform: rotate(-90deg);
+        margin-left: 2em;
+      }
+    }
+
+    [dropdown-content] {
+      top: -1em;
+      left: calc(100% + 1.5em);
+    }
+  }
 }
 
 @keyframes dropdown-opening {
@@ -76,6 +71,7 @@
   }
 
 }
+
 @keyframes dropdown-closing {
   0% {
     opacity: 1;

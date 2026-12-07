@@ -3,17 +3,19 @@ Settings of the milton package (layout and content plugins).
 
 Every setting is optional; what is left out keeps milton's default. Changing
 one never needs a migration, and ``manage.py check`` reports malformed values.
-Milton renders class names from these values (``section-type-narrow``,
-``section-theme-surface-01``, ``row-md-columns-2``); the styles for them are
-in ``web/static/styles``.
+Milton renders class names from some of these values
+(``section-type-narrow``, ``section-theme-surface-01``); the styles for them
+are in ``web/static/styles``. The CSS of the editors' responsive rules is
+written into the page by milton itself.
 """
 
 from django.utils.translation import gettext_lazy as _
 
 ## BREAKPOINTS
 # Named screen widths in px; each name stands for "screens up to this width".
-# Editors set responsive rules per breakpoint. Keep these in step with
-# $breakpoints in web/static/styles/components/_responsive-rules.scss.
+# Editors set responsive rules per breakpoint. The project's SCSS reads them
+# from web/static/styles/_milton.scss: after changing them, run
+# `nim milton_scss robot.nims` to write that file again (CI checks it).
 
 MILTON_BREAKPOINTS = {
     "sm": 374,

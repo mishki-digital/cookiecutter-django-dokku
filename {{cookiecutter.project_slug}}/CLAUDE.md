@@ -30,9 +30,14 @@ this project.
 
 - Settings: `web/settings/sections/milton.py` (types, themes, breakpoints, image size sets)
 - Styles: milton ships structural CSS only. The design is in
-  `web/static/styles/components/`, and the media queries for editors'
-  responsive rules are in `_responsive-rules.scss`; keep its breakpoints in
-  step with `MILTON_BREAKPOINTS`.
+  `web/static/styles/components/`. Milton writes the CSS of editors'
+  responsive rules into the page itself, scoped to the plugin.
+- `web/static/styles/_milton.scss` is generated from `MILTON_BREAKPOINTS` and
+  `MILTON_GRID_COLUMNS` (`nim milton_scss robot.nims`, i.e. `manage.py
+  milton_scss`): never edit it by hand. Use `@use "milton";` and
+  `@include milton.screens("md") { ... }` (or `"md", above` / `"md", only`)
+  to style the same screens as the editors' rules; `mixins/_responsive.scss`
+  takes its widths from it. CI fails while it is out of date.
 
 ## Development Setup
 

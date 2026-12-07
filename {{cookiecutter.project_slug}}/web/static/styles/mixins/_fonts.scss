@@ -7,6 +7,7 @@
 @mixin font-h1-bold {
   & {
     @include font-h1;
+
     font-weight: var(--font-weight-bold);
   }
 }
@@ -28,11 +29,6 @@
   margin: 1em 0;
 }
 
-@mixin font-h4-bold {
-  @include font-h4;
-  & {font-weight: var(--font-weight-bold)};
-}
-
 @mixin font-h4 {
   font-size: var(--font-size-h4);
   font-weight: normal;
@@ -41,6 +37,7 @@
 
 @mixin font-h4-bold {
   @include font-h4;
+
   & {
     font-weight: var(--font-weight-bold);
   }
@@ -54,6 +51,7 @@
 
 @mixin font-h5-bold {
   @include font-h5;
+
   & {
     font-weight: var(--font-weight-bold);
   }
@@ -72,6 +70,7 @@
 
 @mixin font-h6-bold {
   @include font-h6;
+
   & {
     font-weight: var(--font-weight-bold);
   }

@@ -1,12 +1,16 @@
 @use 'sass:list';
+@use 'sass:map';
+@use '../milton';
 
-// responsive sizes (max-width)
+// responsive sizes (max-width). sm to xxl are milton's breakpoints, from
+// _milton.scss, so these mixins and the editors' responsive rules use the
+// same widths.
 $xs: 320px !default;
-$sm: 374px !default;
-$md: 640px !default;
-$lg: 1024px !default;
-$xl: 1200px !default;
-$xxl: 1440px !default;
+$sm: map.get(milton.$breakpoints, 'sm') !default;
+$md: map.get(milton.$breakpoints, 'md') !default;
+$lg: map.get(milton.$breakpoints, 'lg') !default;
+$xl: map.get(milton.$breakpoints, 'xl') !default;
+$xxl: map.get(milton.$breakpoints, 'xxl') !default;
 $xxxl: 1800px !default;
 
 
@@ -198,7 +202,7 @@ $xxlarge-range: $xxl ($xxxl - 1);
       @content;
     }
   } @else {
-    @container (width > #{$min}) and (width <  #{$max}) {
+    @container (width > #{$min}) and (width < #{$max}) {
       @content;
     }
   }

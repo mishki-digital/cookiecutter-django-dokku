@@ -2,6 +2,9 @@
 @use "vendor/normalize";
 @use "components/fonts";
 
+// CKEditor's own class names are not kebab-case.
+/* stylelint-disable selector-class-pattern */
+
 body {
   line-height: 1.2em;
   padding: 12px;

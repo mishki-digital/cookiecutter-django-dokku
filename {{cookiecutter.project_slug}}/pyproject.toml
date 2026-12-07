@@ -60,4 +60,4 @@ package = false
 default-groups = ["dev", "test"]
 
 [tool.uv.sources]
-milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.2.0" }
+milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.3.0" }

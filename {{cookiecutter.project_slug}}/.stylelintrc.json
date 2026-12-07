@@ -3,6 +3,10 @@
     "stylelint-config-standard-scss"
   ],
   "ignoreFiles": [
-    "web/static/styles/vendor/**"
-  ]
+    "web/static/styles/vendor/**",
+    "web/static/styles/_milton.scss"
+  ],
+  "rules": {
+    "scss/comment-no-empty": null
+  }
 }

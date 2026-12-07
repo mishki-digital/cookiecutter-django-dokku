@@ -109,6 +109,27 @@ or start it in the terminal:
 uv run python web/manage.py runserver --settings=settings.local
 ```
 
+## Breakpoints in the SCSS
+
+`web/static/styles/_milton.scss` holds milton's breakpoints, grid columns and
+gaps, with a mixin for the same screens as the editors' responsive rules:
+
+```scss
+@use "milton";
+
+.teaser {
+  @include milton.screens("md") { flex-direction: column; }   // md and lower
+}
+```
+
+It is generated from `MILTON_BREAKPOINTS` in
+`web/settings/sections/milton.py`. After changing them, write it again and
+commit it; CI fails while it is out of date.
+
+```shell
+nim milton_scss robot.nims
+```
+
 ## Run the tests
 
 ```shell

@@ -18,17 +18,10 @@ input, select {
   gap: var(--gap);
 }
 
-.row {
-  .field-group {
-    input, select {
-      width: 100%;
-    }
-  }
-}
-
 .field-group {
   margin-top: var(--spacing);
   position: relative;
+
   .helptext {
     visibility: hidden;
     position: absolute;
@@ -37,12 +30,14 @@ input, select {
     width: 100%;
     color: var(--text-color);
     background-color: (--light);
+
     @include mixins.font-h6-light;
   }
 
   label, legend {
     display: block;
     margin-bottom: 4px;
+
     @include mixins.font-h6-light;
 
     .fas.fa-question-circle {
@@ -69,6 +64,7 @@ ul.errorlist {
   li {
     margin-bottom: 4px;
     color: var(--error-color);
+
     @include mixins.font-h6-light;
   }
 }
@@ -78,7 +74,6 @@ ul.errorlist {
 }
 
 dialog, .dialog {
-
   input[type="text"] {
     display: block;
     width: 100%;
@@ -87,13 +82,19 @@ dialog, .dialog {
 }
 
 select {
-    -webkit-appearance: none !important;
-    -moz-appearance: none !important;
-
-    background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAUCAMAAACtdX32AAAAdVBMVEUAAAD///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhMdQaAAAAJ3RSTlMAAAECAwQGBwsOFBwkJTg5RUZ4eYCHkJefpaytrsXGy8zW3+Do8vNn0bsyAAAAYElEQVR42tXROwJDQAAA0Ymw1p9kiT+L5P5HVEi3qJn2lcPjtIuzUIJ/rhIGy762N3XaThqMN1ZPALsZPEzG1x8LrFL77DHBnEMxBewz0fJ6LyFHTPL7xhwzWYrJ9z22AqmQBV757MHfAAAAAElFTkSuQmCC);
+    appearance: none !important;
+    background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAUCAMAAACtdX32AAAAdVBMVEUAAAD///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhMdQaAAAAJ3RSTlMAAAECAwQGBwsOFBwkJTg5RUZ4eYCHkJefpaytrsXGy8zW3+Do8vNn0bsyAAAAYElEQVR42tXROwJDQAAA0Ymw1p9kiT+L5P5HVEi3qJn2lcPjtIuzUIJ/rhIGy762N3XaThqMN1ZPALsZPEzG1x8LrFL77DHBnEMxBewz0fJ6LyFHTPL7xhwzWYrJ9z22AqmQBV757MHfAAAAAElFTkSuQmCC");
     background-position: 100%;
     background-repeat: no-repeat;
     padding: 0.2em 0.8em;
     border-radius: 20px;
     min-width: 96px;
+}
+
+.row {
+  .field-group {
+    input, select {
+      width: 100%;
+    }
+  }
 }

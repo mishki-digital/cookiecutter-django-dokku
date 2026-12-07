@@ -1,9 +1,7 @@
 @use 'utils/cms';
 @use 'vendor/normalize';
-
 @use "variables";
 @use "mixins";
-
 @use 'components/card';
 @use 'components/collapsible';
 @use 'components/dropdown';
@@ -15,8 +13,6 @@
 @use 'components/menu';
 @use 'components/section';
 @use 'components/slider';
-// Last, so a responsive rule wins over a component's own style.
-@use 'components/responsive-rules';
 
 
 :root {
@@ -33,6 +29,7 @@
 
 html {
   @include mixins.header-behavior($fixed: true, $floating: true);
+
   --header-height: 138px;
   --cms-toolbar-height: 0px;
 
@@ -45,7 +42,9 @@ html {
 
 body {
   font-family: var(--font-family-base), sans-serif;
+
   @include mixins.theme-01;
+
   overflow-x: hidden;
 }
 
@@ -59,6 +58,7 @@ img {
 a {
   color: var(--color-foreground);
   text-decoration: none;
+
   &:hover {
     color: var(--color-highlight);
   }
