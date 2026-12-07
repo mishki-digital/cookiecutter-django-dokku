@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  # Validate that the cookiecutter template bakes correctly
+  bake_test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # post_gen_project.py runs `git init` and `git commit` in each baked project
+      - name: Configure git identity
+        run: |
+          git config --global user.email "ci@example.com"
+          git config --global user.name "CI"
+
+      - name: Run bake tests
+        run: pytest test.py -v
+
+  # Full integration test of the generated Django project
+  integration_test:
+    needs: bake_test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: testproject_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: settings.local
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/testproject_db
+      OUTPUT_DIR: /tmp/test-output
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      # post_gen_project.py runs `git init` and `git commit` in the baked project
+      - name: Configure git identity
+        run: |
+          git config --global user.email "ci@example.com"
+          git config --global user.name "CI"
+
+      - name: Install cookiecutter tools
+        run: pip install -r requirements-dev.txt
+
+      - name: Bake the template
+        run: >
+          cookiecutter . --no-input
+          --output-dir "$OUTPUT_DIR"
+          full_name="CI Test User"
+          email="ci@example.com"
+          project_name="testproject"
+          project_short_description="CI integration test project"
+
+      # The post-generation hook wrote uv.lock; install exactly that
+      - name: Install the generated project's dependencies
+        working-directory: /tmp/test-output/testproject
+        run: uv sync --locked
+
+      - name: Run Django system checks
+        working-directory: /tmp/test-output/testproject
+        run: uv run python web/manage.py check
+
+      - name: Apply migrations
+        working-directory: /tmp/test-output/testproject
+        run: uv run python web/manage.py migrate
+
+      - name: Run the test suite
+        working-directory: /tmp/test-output/testproject
+        run: uv run pytest web -v --create-db

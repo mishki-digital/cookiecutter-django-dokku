@@ -1,5 +1,7 @@
-cookiecutter~=2.6
+cookiecutter~=2.7
 pytest-cookies~=0.7
 jinja2_time
-pytest
+pytest~=9.2
 pyyaml~=6.0
+# the post-generation hook runs `uv lock`
+uv>=0.13

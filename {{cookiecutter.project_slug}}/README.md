@@ -4,16 +4,63 @@
 
 ### Setup the Python Environment
 
-In PyCharm open the Settings -> Python -> Interpreter panel, click on
-`Add Interpreter` and select `Add Local Interpreter`. Choose either 
-a Virtualenv or Conda Python 13 setup. 
-
-When the Python Interpreter is ready open a **new terminal** and
-install the required python packages:
+Python and its packages are managed with [uv](https://docs.astral.sh/uv/).
+Install it once:
 
 ```shell
-pip install -r requirements/local.txt
+# macOS and Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# Windows
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
+
+Then, in the project folder, create the environment:
+
+```shell
+uv sync
+```
+
+`uv sync` installs Python 3.13 if it is missing (`.python-version`), creates
+`.venv` and installs the packages locked in `uv.lock`, including the `dev`
+and `test` groups. Run it again after pulling changes.
+
+In PyCharm open Settings -> Python -> Interpreter, click `Add Interpreter`,
+`Add Local Interpreter`, and select the existing `.venv` (or choose the uv
+type, which finds it).
+
+Run Python commands through uv, so they use the project's environment:
+
+```shell
+uv run python web/manage.py <command> --settings=settings.local
+```
+
+### Python packages
+
+The packages are listed in `pyproject.toml`, their exact versions in
+`uv.lock`. Commit both.
+
+| Task | Command |
+|---|---|
+| Add a package | `uv add django-taggit` |
+| Add a package to a group | `uv add --group dev ipython` |
+| Remove a package | `uv remove django-taggit` |
+| Update one package within its allowed range | `uv lock --upgrade-package django-cms` |
+| Update all packages within their allowed ranges | `uv lock --upgrade` |
+| Show the installed packages as a tree | `uv tree` |
+| Show packages with newer versions | `uv tree --outdated --depth 1` |
+| Install the docs group as well | `uv sync --group docs` |
+
+After a `uv lock` run `uv sync` to install the new versions. To move to a
+new major version (or a new milton tag), change its entry in
+`pyproject.toml` and run `uv lock`.
+
+| Group | Packages | Installed by |
+|---|---|---|
+| (main) | Django, django CMS, milton, plugins, ... | everywhere |
+| `dev` | django-debug-toolbar, black | `uv sync` |
+| `test` | pytest, pytest-django, factory-boy, django-coverage-plugin | `uv sync`, CI |
+| `docs` | Sphinx and its theme and extensions | `uv sync --group docs` |
+| `prod` | gunicorn | the Docker image on the server |
 
 ### Setup Frontend Development Environment
 
@@ -34,14 +81,14 @@ Migrate the database either using the PyCharm `Run manage.py task` Tool
 from the Tools Menu or in the terminal using the following command:
 
 ```shell
-python web/manage.py migrate --settings=settings.local
+uv run python web/manage.py migrate --settings=settings.local
 ```
 
 
 ## Create a superuser account
 
 ```shell
-python web/manage.py createsuperuser --settings=settings.local
+uv run python web/manage.py createsuperuser --settings=settings.local
 ```
 
 follow the instructions to create an admin superuser. 
@@ -55,8 +102,19 @@ npm run start
 
 ## Run Django
 
-Use the PyCharm Django runtime configuration to start Django in debug mode.
-Or start Django from the 
+Use the PyCharm Django runtime configuration to start Django in debug mode,
+or start it in the terminal:
+
+```shell
+uv run python web/manage.py runserver --settings=settings.local
+```
+
+## Run the tests
+
+```shell
+cd web
+uv run pytest
+```
 
 
 ## Setup permissions to the online system:

@@ -1,4 +1,4 @@
-image: python:3.12-slim
+image: python:3.13-slim
 
 stages:
   - lint
@@ -23,7 +23,7 @@ bake_test:
 integration_test:
   stage: test
   services:
-    - postgres:16-alpine
+    - postgres:18-alpine
   variables:
     POSTGRES_DB: testproject_db
     POSTGRES_USER: postgres
@@ -45,13 +45,13 @@ integration_test:
       email="ci@example.com"
       project_name="testproject"
       project_short_description="CI integration test project"
-    # Install the generated project's dependencies
-    - pip install -r /tmp/test-output/testproject/requirements/test.txt
   script:
     - cd /tmp/test-output/testproject
+    # The post-generation hook wrote uv.lock; install exactly that
+    - uv sync --locked
     # Run Django system checks
-    - python web/manage.py check
+    - uv run python web/manage.py check
     # Apply all migrations
-    - python web/manage.py migrate
+    - uv run python web/manage.py migrate
     # Run the full test suite
-    - pytest web -v --create-db
+    - uv run pytest web -v --create-db

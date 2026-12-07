@@ -46,6 +46,7 @@ docs/_build
 .webassets-cache
 
 # Virtualenvs
+.venv
 env
 env*
 venv

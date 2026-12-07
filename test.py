@@ -1,3 +1,4 @@
+import tomllib
 import yaml
 
 
@@ -45,18 +46,21 @@ def test_generated_project_structure(cookies):
     assert (project_dir / "web" / "settings" / "local.py").is_file()
     assert (project_dir / "web" / "settings" / "prod.py").is_file()
 
-    # Requirements
-    assert (project_dir / "requirements" / "base.txt").is_file()
-    assert (project_dir / "requirements" / "test.txt").is_file()
-    assert (project_dir / "requirements" / "local.txt").is_file()
+    # Python packages are managed with uv
+    assert (project_dir / "pyproject.toml").is_file()
+    assert (project_dir / ".python-version").read_text().strip() == "3.13"
+    assert not (project_dir / "requirements").exists()
 
     # Apps
     assert (project_dir / "web" / "apps" / "common" / "tests.py").is_file()
 
     # Milton is the pip package, not an app of the project
     assert not (project_dir / "web" / "apps" / "milton").exists()
-    requirements = (project_dir / "requirements" / "base.txt").read_text()
-    assert "milton @ git+https://github.com/mishki-digital/milton.git@v" in requirements
+    pyproject = tomllib.loads((project_dir / "pyproject.toml").read_text())
+    assert "milton" in pyproject["project"]["dependencies"]
+    milton = pyproject["tool"]["uv"]["sources"]["milton"]
+    assert milton["git"] == "https://github.com/mishki-digital/milton.git"
+    assert milton["tag"].startswith("v")
     assert (project_dir / "web" / "settings" / "sections" / "milton.py").is_file()
 
     # CMS templates

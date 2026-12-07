@@ -1,0 +1,63 @@
+[project]
+name = "{{ cookiecutter.project_slug }}"
+version = "{{ cookiecutter.version }}"
+description = "{{ cookiecutter.project_short_description }}"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django~=5.2",
+    "django-cms~=5.1",
+    "requests~=2.34",
+    "python-dotenv~=1.2",
+    "django-model-utils~=5.0",
+    "django-extensions~=4.1",
+    "django-filer~=3.6",
+    "django-colorfield~=0.14",
+    "django-meta~=2.5",
+    "djangocms-versioning~=2.8",
+    "djangocms-alias~=3.2",
+    "djangocms-admin-style~=3.3",
+    "djangocms-audio~=2.1",
+    "djangocms-file~=4.0",
+    "djangocms-googlemap~=2.2",
+    "djangocms-link~=5.2",
+    "djangocms-text~=1.1",
+    "djangocms-video~=3.2",
+    "djangocms-icon~=2.1",
+    # layout and content plugins (not on PyPI; see [tool.uv.sources])
+    "milton",
+    "django-robots~=7.0",
+    "psycopg2-binary~=2.9",
+    "django-docs~=0.3",
+]
+
+# Packages that only some environments need. `uv sync` installs the
+# default groups (dev and test); the Docker image installs only prod.
+[dependency-groups]
+dev = [
+    "django-debug-toolbar~=8.0",
+    "black~=26.12",
+]
+test = [
+    "factory-boy~=3.3",
+    "django-coverage-plugin~=3.2",
+    "pytest-django~=4.14",
+    "pytest~=9.2",
+]
+docs = [
+    "sphinx~=9.2",
+    "sphinx-autobuild~=2025.8",
+    "sphinx-rtd-theme~=3.1",
+    "sphinxcontrib-mermaid~=2.1",
+    "django-sphinxdoc~=2.0",
+]
+prod = [
+    "gunicorn~=27.0",
+]
+
+[tool.uv]
+# The project is a Django site, not a package to build or install.
+package = false
+default-groups = ["dev", "test"]
+
+[tool.uv.sources]
+milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.2.0" }

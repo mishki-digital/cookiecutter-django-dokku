@@ -151,6 +151,7 @@ task add_ssh_key, "allow your public ssh key to push to dokku":
 
 task create_and_link_database, &"create a postgres db for {project}":
     requireNoExtraArgs()
+    # Same major version as docker-compose.yml, so dumps move both ways.
     run(&"dokku postgres:create {slug}_db --image-version 18")
     run(&"dokku postgres:link {slug}_db {slug}")
 
@@ -266,7 +267,7 @@ task pull_media_and_data, "replace the local media and database with the server'
     local(&"scp {user}@{ip}:{remote_backup_dir}/{slug}_export.dump ./data/backups")
     local(&"docker compose exec db psql -U postgres -d {slug}_db -c \"DROP SCHEMA public CASCADE; CREATE SCHEMA public;\"")
     local(&"docker exec -i {slug}_db pg_restore -h localhost -cO --if-exists -d {slug}_db -U postgres -w < ./data/backups/{slug}_export.dump")
-    local("python web/manage.py cleanup_filer_orphans --settings=\"settings.local\"")
+    local("uv run python web/manage.py cleanup_filer_orphans --settings=\"settings.local\"")
 
 
 ## local -->> server
@@ -336,11 +337,11 @@ task stop, "stop local database":
 
 
 task update, "run local migrations":
-    local("python web/manage.py migrate --settings=\"settings.local\"")
+    local("uv run python web/manage.py migrate --settings=\"settings.local\"")
 
 
 task create_superuser, "create a superuser admin in the local environment":
-    local("python web/manage.py createsuperuser --settings=\"settings.local\"")
+    local("uv run python web/manage.py createsuperuser --settings=\"settings.local\"")
 
 
 task create_local_backup, "":

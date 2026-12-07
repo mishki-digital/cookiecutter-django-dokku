@@ -5,7 +5,11 @@ services:
     ports:
       - "0.0.0.0:5432:5432"
     volumes:
-      - {{ cookiecutter.project_slug }}_data:/var/lib/postgresql/data
+      # From PostgreSQL 18 on the image keeps its data in
+      # /var/lib/postgresql/<major>/docker. Mount the parent folder:
+      # a volume at /var/lib/postgresql/data would stay empty, and the
+      # database would be lost with the container.
+      - {{ cookiecutter.project_slug }}_data:/var/lib/postgresql
       - ./data/backups:/backups
       - ./initial_content:/initial_content
     environment:

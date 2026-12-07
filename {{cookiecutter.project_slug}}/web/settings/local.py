@@ -28,6 +28,11 @@ INSTALLED_APPS += [
     "debug_toolbar",
 ]
 
+# The debug toolbar only shows for requests from these addresses.
+INTERNAL_IPS = [
+    "127.0.0.1",
+]
+
 MIDDLEWARE += [
     "debug_toolbar.middleware.DebugToolbarMiddleware",
 ]

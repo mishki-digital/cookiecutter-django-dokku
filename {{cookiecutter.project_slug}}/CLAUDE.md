@@ -8,7 +8,6 @@ Django-based website with Django CMS.
 {{ cookiecutter.project_slug }}                    # Project ROOT
 ├── web/                    # Django root
 │   ├── apps/               # All Django apps
-│   │   ├── milton/         # Contains CMS Plugins and utilities
 │   │   ├── vite/           # Vite asset management
 │   │   └── ...             # Other apps
 │   ├── settings/
@@ -17,6 +16,7 @@ Django-based website with Django CMS.
 │   ├── templates/          # Django templates
 │   └── manage.py
 ├── docker-compose.yml      # Database containers
+├── pyproject.toml          # Python packages (uv); exact versions in uv.lock
 └── package.json            # Frontend build tools
 ```
 
@@ -25,7 +25,7 @@ Django-based website with Django CMS.
 The layout and content plugins (Section, Row, Column, Hero, Card, Slider,
 Responsive image, Collapsible) come from the
 [milton](https://github.com/mishki-digital/milton) package, which
-`requirements/base.txt` installs from its git repository. It is not an app of
+`pyproject.toml` installs from its git repository (`[tool.uv.sources]`). It is not an app of
 this project.
 
 - Settings: `web/settings/sections/milton.py` (types, themes, breakpoints, image size sets)
@@ -42,11 +42,17 @@ this project.
 docker-compose up -d
 ```
 
+### Python Environment
+Python and its packages are managed with uv: `pyproject.toml` lists them,
+`uv.lock` pins them. Run `uv sync` after pulling, add packages with
+`uv add <name>` (`--group dev|test|docs|prod` for a group), and run every
+Python command through `uv run`. Never use pip or edit `uv.lock` by hand.
+
 ### Django Commands
 Always use local settings:
 ```bash
 cd web
-python manage.py <command> --settings=settings.local
+uv run python manage.py <command> --settings=settings.local
 ```
 
 ### Frontend Build
@@ -67,7 +73,7 @@ See `web/apps/vite/README.md`.
 
 ```bash
 cd web
-pytest
+uv run pytest
 ```
 
 pytest.ini is configured to use `settings.local` automatically.
