@@ -72,6 +72,11 @@ def test_generated_project_structure(cookies):
     assert (project_dir / ".gitlab-ci.yml").is_file()
     assert (project_dir / "docker-compose.yml").is_file()
 
+    # Editor guide: sources only, the build is not committed
+    assert (project_dir / "docs" / "source" / "conf.py").is_file()
+    assert (project_dir / "docs" / "source" / "index.rst").is_file()
+    assert not (project_dir / "docs" / "build").exists()
+
     # Conftest for pytest fixtures
     assert (project_dir / "web" / "conftest.py").is_file()
 

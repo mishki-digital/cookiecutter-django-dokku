@@ -40,8 +40,11 @@ nosetests.xml
 output/*.html
 output/*/index.html
 
-# Sphinx
+# Sphinx: the docs are built locally and uploaded, never committed
+docs/build/
 docs/_build
+# copied from the milton package on every docs build
+docs/source/content/plugins/milton/
 
 .webassets-cache
 

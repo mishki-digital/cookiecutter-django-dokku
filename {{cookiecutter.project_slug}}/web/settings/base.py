@@ -150,6 +150,8 @@ CMS_PLACEHOLDER_CONF = {
     "additional_content": {"name": _("Additional Content")},
 }
 
+# The editor guide (docs/), served at /admin/docs/ to staff only. Built with
+# `nim build_docs robot.nims`; the build is not in git.
 DOCS_ROOT = os.path.join(ROOT_DIR, "docs/build/html")
 DOCS_ACCESS = "staff"
 

@@ -33,7 +33,7 @@ Further packages, in dependency groups:
 |---|---|---|
 | `dev` | django-debug-toolbar 8, black | `uv sync` |
 | `test` | pytest 9, pytest-django, factory-boy, django-coverage-plugin | `uv sync`, CI |
-| `docs` | Sphinx 9 with the Read the Docs theme and Mermaid diagrams | `uv sync --group docs` |
+| `docs` | Sphinx 9 with the PyData theme, Mermaid diagrams and sphinx-intl, for the editor guide in `docs/` | `nim build_docs`, `uv sync --group docs` |
 | `prod` | gunicorn | the Docker image |
 
 

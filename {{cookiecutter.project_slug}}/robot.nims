@@ -63,6 +63,7 @@ var branch: string = settings.branch
 var remote_media_dir: string = &"{storage}/media"
 var remote_static_dir: string = &"{storage}/static"
 var remote_backup_dir: string = &"{storage}/backups"
+var remote_docs_dir: string = &"{storage}/docs"
 
 var connect: string = &"ssh -t {user}@{ip}"
 var repo: string = &"dokku@{ip}:{slug}"
@@ -161,8 +162,11 @@ task create_and_link_statics, "create and mount the storage directories, serve m
     run(&"mkdir -p {remote_static_dir}")
     run(&"mkdir -p {remote_media_dir}")
     run(&"mkdir -p {remote_backup_dir}")
+    run(&"mkdir -p {remote_docs_dir}")
     run(&"dokku storage:mount {slug} {remote_static_dir}:/var/www/static")
     run(&"dokku storage:mount {slug} {remote_media_dir}:/var/www/media")
+    # the editor guide; not below media, which nginx serves to everyone
+    run(&"dokku storage:mount {slug} {remote_docs_dir}:/var/www/docs")
     let config_content = &"""
 # Nginx configuration for {slug}
 {media_path()}
@@ -211,9 +215,28 @@ task localinit, "add the git remote for the selected environment":
         echo &"Could not add remote {remote}, maybe it is already set up?"
 
 
-task deploy_docs, "":
+## ---------------------------------------------------------------- docs
+
+proc buildDocs() =
+    local("uv run --group docs sphinx-build -M html docs/source docs/build")
+
+
+task build_docs, "build the editor guide into docs/build/html":
     requireNoExtraArgs()
-    local(&"rsync -a ./docs/build/de/html/ {user}@{ip}:{remote_media_dir}/docs")
+    buildDocs()
+
+
+task docs_live, "preview the editor guide on http://localhost:8001, rebuilt on every change":
+    requireNoExtraArgs()
+    local("uv run --group docs sphinx-autobuild docs/source docs/build/html --port 8001")
+
+
+task deploy_docs, "build the editor guide and upload it to the server (/admin/docs/)":
+    requireNoExtraArgs()
+    buildDocs()
+    run(&"mkdir -p {remote_docs_dir}")
+    # --delete removes pages that are no longer part of the build
+    local(&"rsync -a --delete ./docs/build/html/ {user}@{ip}:{remote_docs_dir}/")
 
 
 ## ---------------------------------------------------------------- remote admin

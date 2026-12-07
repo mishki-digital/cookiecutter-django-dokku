@@ -117,6 +117,31 @@ uv run pytest
 ```
 
 
+## Documentation
+
+`docs/` holds the editor guide, a Sphinx project for the people who manage
+the site's content. It includes milton's guide to its plugins, copied from
+the installed milton on every build. Write the site's own chapters in
+`docs/source/content/`.
+
+The built pages are not committed: they are built on your machine and
+uploaded to the server, where staff open them at `/admin/docs/`.
+
+| Task | Command |
+|---|---|
+| Build into `docs/build/html` | `nim build_docs robot.nims` |
+| Preview with live reload on http://localhost:8001 | `nim docs_live robot.nims` |
+| Build and upload to the server | `nim deploy_docs robot.nims` (or `... live`) |
+
+The local Django site serves the last build at
+http://localhost:8000/en/admin/docs/ as well. The tasks install the `docs`
+dependency group on the fly (`uv run --group docs`).
+
+On the server the guide lives in its own storage folder (`<storage>/docs`,
+mounted at `/var/www/docs`), set up by `nim create_and_link_statics`
+together with media and static.
+
+
 ## Setup permissions to the online system:
 
 In order to interact with the online system you need to setup your permission on the server.
@@ -169,6 +194,7 @@ insecure key from `settings/local.py`.
 | Task | What it does |
 |---|---|
 | `create_dokku_app`, `add_ssh_key`, `create_and_link_database`, `create_and_link_statics`, `create_domain`, `configure_letsencrypt` | Set up a new server, in this order |
+| `build_docs`, `docs_live`, `deploy_docs` | Build, preview and upload the editor guide |
 | `set_secret_key` | Give the app a new Django secret key; logs every user out |
 | `localinit` | Add the git remote of the environment |
 | `deploy` | Push the environment's `branch` to its dokku app |

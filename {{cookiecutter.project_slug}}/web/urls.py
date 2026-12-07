@@ -42,6 +42,9 @@ urlpatterns += [
 ]
 
 urlpatterns += i18n_patterns(
+    # the editor guide, staff only (DOCS_ACCESS); before admin/ so that the
+    # admin's catch-all does not take it
+    path("admin/docs/", include("docs.urls")),
     path("admin/", admin.site.urls),
     path("common/", include("common.urls")),
     path("", include("cms.urls")),

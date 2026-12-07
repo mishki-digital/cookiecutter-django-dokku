@@ -48,7 +48,9 @@ STATIC_URL = "/static/"
 STATIC_ROOT = "/var/www/static/"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = "/var/www/media/"
-DOCS_ROOT = os.path.join(MEDIA_ROOT, "docs/build/html")
+# Uploaded by `nim deploy_docs robot.nims`. A storage mount of its own, not
+# below MEDIA_ROOT: nginx serves media to everyone, the docs are staff only.
+DOCS_ROOT = "/var/www/docs"
 
 # Logging configuration to filter out Invalid Host header errors
 LOGGING = {

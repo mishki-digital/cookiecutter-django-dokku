@@ -69,6 +69,14 @@ Vite frontend (the project's own and any that belongs to a Django app) is
 registered in `web/settings/sections/vite.py` with its own dev server port.
 See `web/apps/vite/README.md`.
 
+## Documentation
+
+`docs/source/` is the editor guide (Sphinx). `conf.py` copies milton's
+plugin guide into `docs/source/content/plugins/milton/` on every build: never
+edit or commit that folder. Build with `nim build_docs robot.nims`; the
+build in `docs/build/` is not committed. `nim deploy_docs robot.nims [env]`
+uploads it to the server, where `/admin/docs/` serves it to staff.
+
 ## Testing
 
 ```bash

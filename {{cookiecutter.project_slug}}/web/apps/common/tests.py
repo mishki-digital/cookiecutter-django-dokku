@@ -200,3 +200,27 @@ def test_redaktor_user_can_open_the_admin(client, redaktor_user):
     client.force_login(redaktor_user)
     response = client.get("/en/admin/")
     assert response.status_code == 200
+
+
+def test_docs_are_served_to_staff_only(client, admin_user, django_user_model, tmp_path, monkeypatch):
+    """The built editor guide is served at /admin/docs/, to staff only."""
+    import docs.views
+
+    (tmp_path / "index.html").write_text("<h1>Editor guide</h1>", encoding="utf-8")
+    monkeypatch.setattr(docs.views, "DOCS_ROOT", str(tmp_path))
+
+    # anonymous visitors and users without staff status get the login page
+    response = client.get("/en/admin/docs/index.html")
+    assert b"Editor guide" not in response.content
+
+    client.force_login(django_user_model.objects.create_user("visitor", password="x"))
+    response = client.get("/en/admin/docs/index.html")
+    assert b"Editor guide" not in response.content
+
+    client.force_login(admin_user)
+    response = client.get("/en/admin/docs/")
+    assert response.status_code == 301
+    assert response["Location"].endswith("/admin/docs/index.html")
+    response = client.get("/en/admin/docs/index.html")
+    assert response.status_code == 200
+    assert b"Editor guide" in b"".join(response.streaming_content)
