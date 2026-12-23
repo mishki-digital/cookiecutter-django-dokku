@@ -1,11 +1,19 @@
-@use "mixins";
+// The styles inside the text editor. It is a page of its own: it does not load
+// main.css and knows nothing of the component around the text. What it shares
+// with the site comes from the same files.
 @use "vendor/normalize";
-@use "components/fonts";
+@use "variables";
+@use "mixins";
+@use "components/text";
 
 // CKEditor's own class names are not kebab-case.
 /* stylelint-disable selector-class-pattern */
 
 body {
+  font-family: var(--font-family-base), sans-serif;
+
+  @include mixins.theme-01;
+
   line-height: 1.2em;
   padding: 12px;
 }
@@ -14,6 +22,14 @@ body {
   body {
     padding: 0;
   }
+}
+
+// The menus of the editor load this file as well and show each style as it
+// looks. Large ones would not fit there.
+.cke_panel_container .cke_panel_list .cke_panel_listItem a > * {
+  font-size: 18px;
+  line-height: 1.2;
+  margin: 0;
 }
 
 h1.cke_panel_grouptitle {

@@ -45,13 +45,12 @@ CKEDITOR_SETTINGS = {
     # Built from web/static/styles/ckeditor.scss. vite.config.ts keeps this
     # file name fixed, so that it can be named here.
     "contentsCss": "/static/dist/ckeditor.css",
-    "stylesSet": [
-        {
-            "name": "X Large Bold Hero",
-            "element": "p",
-            "attributes": {"class": "x-large-bold-hero"},
-        },
-    ],
+    # The text styles an editor can choose. Their CSS is in
+    # web/static/styles/components/_text.scss, which the site and the editor
+    # share; a test checks that both have every class named here.
+    # For example:
+    # {"name": "Intro", "element": "p", "attributes": {"class": "intro"}},
+    "stylesSet": [],
     "skin": "moono-lisa",
 }
 

@@ -1,3 +1,5 @@
+import re
+import subprocess
 import tomllib
 import yaml
 
@@ -126,3 +128,38 @@ def test_generated_settings_contain_no_template_syntax(cookies):
     ci_content = (result.project_path / ".gitlab-ci.yml").read_text()
     assert "{{ cookiecutter" not in ci_content
     assert "rendertest" in ci_content
+
+
+def test_generated_skills(cookies):
+    """The skills are valid, committed, and only name nim tasks that exist."""
+    result = cookies.bake(
+        extra_context={
+            'full_name': 'SkillsTest',
+            "email": "test@example.com",
+            "project_name": "skillstest",
+        }
+    )
+    assert result.exit_code == 0
+
+    project_dir = result.project_path
+    robot = (project_dir / "robot.nims").read_text(encoding="utf-8")
+    tasks = set(re.findall(r"^task (\w+),", robot, re.MULTILINE))
+    skills = sorted((project_dir / ".claude" / "skills").glob("*/SKILL.md"))
+    assert skills
+
+    for skill in skills:
+        text = skill.read_text(encoding="utf-8")
+        _, frontmatter, body = text.split("---", 2)
+        meta = yaml.safe_load(frontmatter)
+        assert meta["name"] == skill.parent.name
+        assert 0 < len(meta["description"]) <= 1024
+        assert "cookiecutter" not in body
+        named = set(re.findall(r"nim (\w+) robot\.nims", body))
+        assert named <= tasks, f"{skill.parent.name}: {named - tasks}"
+
+    # .gitignore keeps the rest of .claude/ out of the repository
+    ignored = subprocess.run(
+        ["git", "check-ignore", ".claude/settings.local.json", *(str(s.relative_to(project_dir)) for s in skills)],
+        cwd=project_dir, capture_output=True, text=True,
+    ).stdout.split()
+    assert ignored == [".claude/settings.local.json"]

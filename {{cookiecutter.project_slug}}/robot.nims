@@ -1,4 +1,5 @@
-{% raw %}import os
+{% raw %}import base64
+import os
 import strformat
 import strutils
 import sequtils
@@ -76,6 +77,9 @@ proc run(command: string) =
 
 
 proc local(command: string) =
+    ## Runs one program on this machine. No pipes (|) or redirects (< >) here:
+    ## on Windows nim starts the program without a shell, so they would be
+    ## passed on as plain arguments. Inside run() the server's shell does them.
     let toRun: string = &"{command}"
     exec toRun
     echo &"finished: \"{command}\""
@@ -118,6 +122,27 @@ proc media_path(): string =
         }}"""
 
 
+## ---------------------------------------------------------------- status
+
+proc showStatus(brief: bool = false) =
+    ## Runs server/status.sh on the server. Never raises, so that a status
+    ## that cannot be shown does not stop a deploy.
+    mode = ScriptMode.Silent
+    try:
+        # Encoded, so that the script needs no quoting and no copy on the server.
+        let script = encode(readFile("server/status.sh").replace("\r", ""))
+        let detail = if brief: "brief" else: "full"
+        exec(&"ssh {user}@{ip} \"echo {script} | base64 -d | bash -s {slug} {storage} {domains[0]} {detail}\"")
+    except CatchableError:
+        echo &"** could not read the status of {envName} **"
+    mode = ScriptMode.Verbose
+
+
+task status, "show memory, disk, running apps and the state of this app":
+    requireNoExtraArgs()
+    showStatus()
+
+
 ## ---------------------------------------------------------------- server setup
 
 task test_media_path, "print the nginx config for media and static files":
@@ -147,7 +172,9 @@ task add_ssh_key, "allow your public ssh key to push to dokku":
     requireNoExtraArgs()
     # The key is stored under your local user name; dokku refuses a name it already has.
     let keyname = getEnv("USER", getEnv("USERNAME"))
-    local(&"cat \"{publicKeyPath()}\" | ssh {user}@{ip} \"dokku ssh-keys:add {keyname}\"")
+    # Type and key only: the comment behind them could contain quotes.
+    let key = readFile(publicKeyPath()).splitWhitespace()[0 .. 1].join(" ")
+    run(&"echo '{key}' | dokku ssh-keys:add {keyname}")
 
 
 task create_and_link_database, &"create a postgres db for {project}":
@@ -167,14 +194,11 @@ task create_and_link_statics, "create and mount the storage directories, serve m
     run(&"dokku storage:mount {slug} {remote_media_dir}:/var/www/media")
     # the editor guide; not below media, which nginx serves to everyone
     run(&"dokku storage:mount {slug} {remote_docs_dir}:/var/www/docs")
-    let config_content = &"""
-# Nginx configuration for {slug}
-{media_path()}
-"""
-    let remote_config_path = &"/home/dokku/{slug}/nginx.conf.d/media_static.conf"
-    run(&"touch {remote_config_path}")
-    let create_config_cmd = &"echo '{config_content}' | ssh {user}@{ip} 'cat > {remote_config_path}'"
-    local(create_config_cmd)
+    let config_lines = (&"# Nginx configuration for {slug}\n{media_path()}").splitLines()
+    let config_args = config_lines.mapIt("'" & it & "'").join(" ")
+    let remote_config_dir = &"/home/dokku/{slug}/nginx.conf.d"
+    run(&"mkdir -p {remote_config_dir}")
+    run(&"printf '%s\\n' {config_args} > {remote_config_dir}/media_static.conf")
     echo "Nginx config file created on the server"
     # Upload limit for the admin and filer. Written to the app's nginx config with the next deploy.
     run(&"dokku nginx:set {slug} client-max-body-size '50m'")
@@ -200,10 +224,17 @@ task configure_letsencrypt, "":
 
 task deploy, "push the environment's branch to its dokku app":
     requireNoExtraArgs()
+    # Too little disk or memory is a common reason for a failed build.
+    showStatus(brief = true)
     run(&"dokku checks:enable {slug}")
     # run(&"dokku checks:disable {slug}")
     echo &"** deploying branch '{branch}' to {envName} **"
-    local(&"git push {repo} {branch}:main")
+    try:
+        local(&"git push {repo} {branch}:main")
+    except OSError:
+        showStatus()
+        quit(&"The deploy to {envName} failed, see the output of git push above.", 1)
+    showStatus()
 
 
 task localinit, "add the git remote for the selected environment":
@@ -271,6 +302,7 @@ task prune, "remove old containers and unused images on the server":
     requireNoExtraArgs()
     run(&"dokku cleanup")
     run(&"docker image prune -a")
+    showStatus(brief = true)
 
 
 ## ---------------------------------------------------------------- data
@@ -288,6 +320,43 @@ task create_backup, "export the remote database and download it":
     local(&"scp {user}@{ip}:{remote_backup_dir}/{slug}_export.dump ./data/backups/{slug}_{envName}_backup.dump")
 
 
+proc saveDatabase(connectTo, appSlug, appStorage: string) =
+    ## Keeps a dated export on the server, before its database is replaced.
+    let stamp = CompileDate & "_" & CompileTime.replace(":", "")
+    let dump = &"{appStorage}/backups/{appSlug}_before_{stamp}.dump"
+    local(&"{connectTo} \"mkdir -p {appStorage}/backups && dokku postgres:export {appSlug}_db > {dump} && exit\"")
+    echo &"The previous database is kept on the server: {dump}"
+
+
+proc emptyDatabase(connectTo, appSlug: string) =
+    ## A deployed app has all its tables already, because every deploy migrates.
+    local(&"{connectTo} \"echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;' | dokku postgres:connect {appSlug}_db && exit\"")
+
+
+proc replaceDatabase(connectTo, appSlug, appStorage, dump: string) =
+    ## Replaces the database of a deployed app with a dump that is on the server.
+    saveDatabase(connectTo, appSlug, appStorage)
+    # Stopped, so that no request writes into the half imported database.
+    # If a step fails the app stays stopped: it has no complete database.
+    local(&"{connectTo} \"dokku ps:stop {appSlug} && exit\"")
+    emptyDatabase(connectTo, appSlug)
+    local(&"{connectTo} \"dokku postgres:import {appSlug}_db < {dump} && exit\"")
+    # The code on this server can be newer than the one the dump comes from.
+    local(&"{connectTo} \"dokku run {appSlug} python manage.py migrate --noinput && exit\"")
+    local(&"{connectTo} \"dokku run {appSlug} python manage.py cleanup_filer_orphans && exit\"")
+    local(&"{connectTo} \"dokku ps:start {appSlug} && exit\"")
+
+
+task clear_remote_db, "delete all data in the remote database (keeps a dated export)":
+    requireNoExtraArgs()
+    if not confirm(&"** You are about to DELETE all data in the database of {envName}! **", envName):
+        echo("Canceling")
+        return
+    saveDatabase(connect, slug, storage)
+    emptyDatabase(connect, slug)
+    echo &"The database is empty. Import a dump, or create the tables: nim manage robot.nims {envName} \"migrate\""
+
+
 ## server -->> local
 task pull_media_and_data, "replace the local media and database with the server's":
     requireNoExtraArgs()
@@ -296,7 +365,8 @@ task pull_media_and_data, "replace the local media and database with the server'
     run(&"dokku postgres:export {slug}_db > {remote_backup_dir}/{slug}_export.dump")
     local(&"scp {user}@{ip}:{remote_backup_dir}/{slug}_export.dump ./data/backups")
     local(&"docker compose exec db psql -U postgres -d {slug}_db -c \"DROP SCHEMA public CASCADE; CREATE SCHEMA public;\"")
-    local(&"docker exec -i {slug}_db pg_restore -h localhost -cO --if-exists -d {slug}_db -U postgres -w < ./data/backups/{slug}_export.dump")
+    # ./data/backups is /backups in the container (docker-compose.yml)
+    local(&"docker compose exec db pg_restore -h localhost -cO --if-exists -d {slug}_db -U postgres -w /backups/{slug}_export.dump")
     local("uv run python web/manage.py cleanup_filer_orphans --settings=\"settings.local\"")
 
 
@@ -310,10 +380,8 @@ task deploy_media_and_data, "replace the server's media and database with the lo
     run(&"mkdir -p {remote_backup_dir}")
     local(&"docker compose exec db pg_dump -Fc --no-acl --no-owner -h localhost -U postgres -w {slug}_db -f /backups/exported.dump")
     local(&"scp ./data/backups/exported.dump {user}@{ip}:{remote_backup_dir}/exported.dump")
-    echo(&"Dropping {envName} database schema...")
-    run(&"echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;' | dokku postgres:connect {slug}_db")
-    run(&"dokku postgres:import {slug}_db < {remote_backup_dir}/exported.dump")
-    run(&"dokku run {slug} python manage.py cleanup_filer_orphans")
+    echo(&"Replacing the {envName} database...")
+    replaceDatabase(connect, slug, storage, &"{remote_backup_dir}/exported.dump")
 
 
 ## server -->> server, e.g.  nim transfer robot.nims dev live
@@ -329,7 +397,7 @@ task transfer, "copy media + database from one environment to another":
     let transfer_dump: string = &"./data/transfer/{dump_name}"
 
     # --- download media + database dump from the source into ./data/transfer ---
-    local(&"mkdir -p {transfer_media_dir}")
+    mkDir(transfer_media_dir)
     local(&"rsync -v --stats --progress -a {source.user}@{source.ip}:{source.storage}/media/ {transfer_media_dir}/")
     local(&"{source_connect} \"mkdir -p {source.storage}/backups && dokku postgres:export {source.slug}_db > {source.storage}/backups/{dump_name} && exit\"")
     local(&"scp {source.user}@{source.ip}:{source.storage}/backups/{dump_name} {transfer_dump}")
@@ -341,10 +409,44 @@ task transfer, "copy media + database from one environment to another":
     local(&"rsync -v --stats --progress -a {transfer_media_dir}/ {target.user}@{target.ip}:{target.storage}/media")
     local(&"{target_connect} \"mkdir -p {target.storage}/backups && exit\"")
     local(&"scp {transfer_dump} {target.user}@{target.ip}:{target.storage}/backups/{dump_name}")
-    echo(&"Dropping {envNames[1]} database schema...")
-    local(&"{target_connect} \"echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;' | dokku postgres:connect {target.slug}_db && exit\"")
-    local(&"{target_connect} \"dokku postgres:import {target.slug}_db < {target.storage}/backups/{dump_name} && exit\"")
-    local(&"{target_connect} \"dokku run {target.slug} python manage.py cleanup_filer_orphans && exit\"")
+    echo(&"Replacing the {envNames[1]} database...")
+    replaceDatabase(target_connect, target.slug, target.storage, &"{target.storage}/backups/{dump_name}")
+
+
+## ---------------------------------------------------------------- scheduled backups
+## Database and media to a storage away from the server, see server/backup.sh.
+
+task install_backups, "install the backup script and its settings file on the server":
+    requireNoExtraArgs()
+    let script = &"/usr/local/bin/{slug}-backup"
+    let settingsFile = &"/etc/{slug}-backup.env"
+    run("apt-get -y -qq install restic curl")
+    local(&"scp ./server/backup.sh {user}@{ip}:{script}")
+    local(&"scp ./server/backup.env.example {user}@{ip}:{settingsFile}.example")
+    # A checkout on Windows can have CRLF line endings, which bash refuses.
+    run(&"sed -i 's/\\r$//' {script} {settingsFile}.example")
+    run(&"chmod 700 {script}")
+    # Never overwrite settings that are already filled in.
+    run(&"test -f {settingsFile} || install -m 600 {settingsFile}.example {settingsFile}")
+    run(&"sed -i 's|^STORAGE=.*|STORAGE={storage}|' {settingsFile}")
+    echo &"Next: fill in {settingsFile} on the server, then nim run_backup robot.nims {envName}"
+
+
+task run_backup, "back up the remote database and media now":
+    requireNoExtraArgs()
+    run(&"{slug}-backup run")
+
+
+task schedule_backups, "run the backup every night (after run_backup has worked once)":
+    requireNoExtraArgs()
+    local(&"scp ./server/backup.cron {user}@{ip}:/etc/cron.d/{slug}-backup")
+    run(&"sed -i 's/\\r$//' /etc/cron.d/{slug}-backup")
+    run(&"chmod 644 /etc/cron.d/{slug}-backup")
+
+
+task list_backups, "list the scheduled backups":
+    requireNoExtraArgs()
+    run(&"{slug}-backup list")
 
 
 ## ---------------------------------------------------------------- local development

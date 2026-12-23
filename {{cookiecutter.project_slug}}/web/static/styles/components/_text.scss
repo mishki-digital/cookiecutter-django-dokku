@@ -1,0 +1,10 @@
+@use "fonts";
+
+// How content text looks: the headings (fonts) and, here, everything else that
+// editors write, such as lists, quotes and the classes they can give to text.
+// main.scss and ckeditor.scss both load this file, so the text editor shows
+// what the site shows. Styles of components, their titles included, do not
+// belong here.
+//
+// A class becomes selectable in the editor with an entry in "stylesSet"
+// (settings/sections/templates.py).

@@ -95,7 +95,10 @@ pytest.ini is configured to use `settings.local` automatically.
 
 - **Python**: Black
 - **JavaScript/TypeScript**: Biome (`npm run check`)
-- **SCSS**: Stylelint (`npm run stylelint`)
+- **SCSS**: Stylelint (`npm run stylelint`). No BEM
+  (`__`, `--`): `.teaser .title` or `.teaser-title`. Styles for content text go into
+  `components/_text.scss`, which the site and the text editor share. Details in
+  the skills `scss-styles`, `wysiwyg-styles` and `plugin-styles`
 
 ## Conventions
 

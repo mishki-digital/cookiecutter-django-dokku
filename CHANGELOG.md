@@ -10,14 +10,47 @@ This project adheres to [Semantic Versioning](http://semver.org/).
   milton_scss` from `MILTON_BREAKPOINTS`, with the `nim milton_scss` task
   to write it again and a CI step that fails while it is out of date.
   `mixins/_responsive.scss` takes its widths from it.
+- Skills for Claude Code in the generated project (`.claude/skills/`):
+  `server-setup`, `deploy`, `go-live`, `dokku-upgrade`, `postgres-upgrade`,
+  `backup-restore`, `client-backups`, `server-troubleshooting`,
+  `disk-space`, `update-packages`, `scss-styles`, `wysiwyg-styles` and
+  `plugin-styles`. The template itself has `bump-template-versions`.
+- Nightly encrypted backups of database and media with restic
+  (`server/backup.sh`; tasks `install_backups`, `run_backup`,
+  `schedule_backups`, `list_backups`), and a `clear_remote_db` task.
+- `nim status` shows memory, disk, load, running apps and the state of this app
+  (`server/status.sh`), and warns about what needs attention. `nim deploy`
+  shows it as well, also when the deploy fails.
 - A `stylelint` job in the generated project's CI. The template's SCSS
   passes it: formatting fixed, a duplicate `font-h4-bold` mixin removed,
   more specific dropdown and form rules moved after the general ones.
+
+- `components/_text.scss` for text styles, loaded by the site and the text
+  editor. Tests check that every style of the editor's menu is in both
+  stylesheets, and that no stylesheet uses a variable without a value. Stylelint rejects
+  BEM names, also nested ones (`&__title`).
 
 #### Changed
 - milton 0.3.0: responsive rules with "and lower", "and above" and "only"
   on every plugin; milton writes their CSS into the page.
 
+- `nim transfer` and `nim deploy_media_and_data` export the target's database
+  before replacing it, stop the app meanwhile, and run `migrate` afterwards.
+- The generated README lists `deploy` before `configure_letsencrypt`: a
+  certificate can only be requested for a deployed app.
+
+#### Fixed
+- Form errors are red: their styles used `--error-color`, but the variable is
+  `--color-error`.
+- The text editor shows the site's fonts, sizes and colours. `ckeditor.scss` did
+  not load the variables, so headings had no size there.
+- `nim add_ssh_key`, `create_and_link_statics` and `pull_media_and_data` work
+  when started on Windows. They used local pipes, which nim does not run
+  there; `create_and_link_statics` left an empty nginx file without an error.
+
 #### Removed
+- The editor style "X Large Bold Hero", which had no CSS and was too specific.
+- `--font-size-tab`, the `theme-03` mixin and rules that used variables without a
+  value (`--box-shadow`, `--text-color`, `--light`).
 - `components/_responsive-rules.scss`: milton no longer renders rule
   classes.

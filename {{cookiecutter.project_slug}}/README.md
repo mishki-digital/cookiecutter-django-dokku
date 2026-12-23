@@ -214,15 +214,40 @@ insecure key from `settings/local.py`.
 
 | Task | What it does |
 |---|---|
-| `create_dokku_app`, `add_ssh_key`, `create_and_link_database`, `create_and_link_statics`, `create_domain`, `configure_letsencrypt` | Set up a new server, in this order |
+| `create_dokku_app`, `add_ssh_key`, `create_and_link_database`, `create_and_link_statics`, `create_domain`, `deploy`, `configure_letsencrypt` | Set up a new server, in this order; the certificate needs a deployed app |
 | `build_docs`, `docs_live`, `deploy_docs` | Build, preview and upload the editor guide |
 | `set_secret_key` | Give the app a new Django secret key; logs every user out |
 | `localinit` | Add the git remote of the environment |
-| `deploy` | Push the environment's `branch` to its dokku app |
+| `deploy` | Push the environment's `branch` to its dokku app; shows memory and disk before, and the full status after |
+| `status` | Memory, disk, load, running apps, and this app's containers, database, certificate, response and last backup. Lines with `!` need attention |
 | `manage`, `logs_web`, `create_remote_superuser`, `freeze`, `prune` | Work on the running app |
 | `create_backup` | Export the server's database and download it to `data/backups` |
 | `pull_media_and_data` | Replace the local media and database with the server's |
-| `deploy_media_and_data` | Replace the server's media and database with the local ones; asks for the environment's name |
-| `transfer` | Copy media and database from one server to another: `nim transfer robot.nims dev live` |
+| `deploy_media_and_data` | Replace the server's media and database with the local ones; asks for the environment's name and keeps an export of the old database on the server |
+| `transfer` | Copy media and database from one server to another, with the same safeguards: `nim transfer robot.nims dev live` |
+| `clear_remote_db` | Empty the server's database; asks for the environment's name and keeps an export |
+| `install_backups`, `run_backup`, `schedule_backups`, `list_backups` | Nightly backups of database and media to a storage elsewhere (`server/`), set up in this order |
 | `start`, `database`, `stop`, `update`, `create_superuser` | Local database, migrations and admin user |
 | `create_local_backup`, `import_local_backup`, `drop_local_db` | Local database dumps |
+
+## Skills for Claude Code
+
+`.claude/skills/` holds step-by-step instructions for work on the server, on
+the project's versions and on its styles. Claude Code uses them when a request fits, or when you
+type the name, e.g. `/deploy`. They are readable as checklists without it, too.
+
+| Skill | For |
+|---|---|
+| `server-setup` | A fresh VM with Dokku and its plugins, the app, the first deploy |
+| `deploy` | Checks before and after a deploy, rollback |
+| `dokku-upgrade` | Dokku, plugins and Docker on a server shared with other projects |
+| `postgres-upgrade` | PostgreSQL, locally and on the server |
+| `go-live` | Moving a staging site with its content to the client's live server |
+| `backup-restore` | Backups, restoring, copying data, moving to another server |
+| `client-backups` | Nightly encrypted backups of database and media, and restore tests |
+| `server-troubleshooting` | Finding the cause when the site is down or broken |
+| `disk-space` | What fills the server's disk, and what can be deleted safely |
+| `update-packages` | Python and npm packages, the Python version |
+| `scss-styles` | Class names without BEM, general and nested rules, new components |
+| `wysiwyg-styles` | Text styles that look the same in the text editor and on the site |
+| `plugin-styles` | Types, themes and templates for milton's plugins |

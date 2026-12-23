@@ -7,6 +7,13 @@
     "web/static/styles/_milton.scss"
   ],
   "rules": {
-    "scss/comment-no-empty": null
+    "scss/comment-no-empty": null,
+    "selector-class-pattern": [
+      "^([a-z][a-z0-9]*)(-[a-z0-9]+)*$",
+      {
+        "resolveNestedSelectors": true,
+        "message": "Use simple kebab-case class names, no BEM (__ or --)"
+      }
+    ]
   }
 }

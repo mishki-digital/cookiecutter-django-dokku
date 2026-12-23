@@ -1,5 +1,6 @@
 {% raw %}import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -251,6 +252,20 @@ class ManifestTestCase(TestCase):
         self.assertTrue(url.startswith(settings.STATIC_URL))
         self.assertIsNotNone(utils.finders.find(url[len(settings.STATIC_URL) :]))
         self.assertEqual(utils.get_vite_url("default", "ckeditor"), url)
+
+    def test_editor_styles_are_in_site_and_editor(self):
+        """What an editor can choose looks the same in the editor and on the site."""
+        for name in ("ckeditor.css", "main.css"):
+            css = Path(utils.finders.find(f"dist/{name}")).read_text(encoding="utf-8")
+
+            for style in settings.CKEDITOR_SETTINGS["stylesSet"]:
+                for css_class in style["attributes"]["class"].split():
+                    self.assertRegex(css, rf"\.{css_class}(?![\w-])", name)
+
+            # A custom property without a value silently disables its rule.
+            used = set(re.findall(r"var\((--[\w-]+)\)", css))
+            defined = set(re.findall(r"[{;](--[\w-]+):", css))
+            self.assertEqual(used - defined, set(), name)
 
     @override_settings(DEBUG=True, VITE_APPS=VITE_APPS)
     def test_rebuilt_manifest_is_read_again_with_debug(self):

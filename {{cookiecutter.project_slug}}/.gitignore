@@ -84,6 +84,7 @@ node_modules/
 !/web/static/dist/
 .env
 /data/transfer/
-/.claude/
+/.claude/*
+!/.claude/skills/
 /.playwright/
 /.playwright-mcp/
