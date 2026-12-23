@@ -11,4 +11,5 @@ server addresses do not belong here.
 .. toctree::
    :maxdepth: 2
 
+   nim
    plugins/index

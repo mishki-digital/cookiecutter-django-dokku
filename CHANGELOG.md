@@ -32,6 +32,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 - A section for developers in the generated docs (`docs/source/developer/`).
   Every plugin of a project gets an entry there and one for editors.
+- How to install nim, in the generated README and docs, and in the template's
+  README why it is recommended.
 
 #### Changed
 - milton 0.3.0: responsive rules with "and lower", "and above" and "only"

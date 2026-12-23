@@ -62,6 +62,24 @@ new major version (or a new milton tag), change its entry in
 | `docs` | Sphinx and its theme and extensions | `uv sync --group docs` |
 | `prod` | gunicorn | the Docker image on the server |
 
+### Install nim
+
+The commands for the server, such as `nim deploy robot.nims`, are run with
+[nim](https://nim-lang.org/). It is not required, but it makes the deployment
+much easier: each task replaces several `ssh`, `dokku` and `git` commands.
+
+```shell
+# Windows
+winget install nim.nim
+# macOS
+brew install nim
+# Linux
+curl https://nim-lang.org/choosenim/init.sh -sSf | sh
+```
+
+`nim help robot.nims` lists the tasks. More about the installation, and what to do
+without nim, is in [docs/source/developer/nim.rst](docs/source/developer/nim.rst).
+
 ### Setup Frontend Development Environment
 
 In the root directory run the following command to install all necessary 
@@ -197,7 +215,7 @@ nim deploy robot.nims
 
 ## nim robot commands
 
-The tasks are in `robot.nims`, the servers in `robot.settings.nims`. A task
+The tasks need [nim](#install-nim). They are in `robot.nims`, the servers in `robot.settings.nims`. A task
 runs against the `dev` environment unless you name another one:
 
 ```shell
