@@ -143,7 +143,8 @@ uv run pytest
 `docs/` holds the editor guide, a Sphinx project for the people who manage
 the site's content. It includes milton's guide to its plugins, copied from
 the installed milton on every build. Write the site's own chapters in
-`docs/source/content/`.
+`docs/source/content/`. Pages for developers about the site's own plugins are in
+`docs/source/developer/`; staff can read them as well.
 
 The built pages are not committed: they are built on your machine and
 uploaded to the server, where staff open them at `/admin/docs/`.
@@ -233,7 +234,7 @@ insecure key from `settings/local.py`.
 ## Skills for Claude Code
 
 `.claude/skills/` holds step-by-step instructions for work on the server, on
-the project's versions and on its styles. Claude Code uses them when a request fits, or when you
+the project's versions, styles, plugins and documentation. Claude Code uses them when a request fits, or when you
 type the name, e.g. `/deploy`. They are readable as checklists without it, too.
 
 | Skill | For |
@@ -251,3 +252,5 @@ type the name, e.g. `/deploy`. They are readable as checklists without it, too.
 | `scss-styles` | Class names without BEM, general and nested rules, new components |
 | `wysiwyg-styles` | Text styles that look the same in the text editor and on the site |
 | `plugin-styles` | Types, themes and templates for milton's plugins |
+| `plugin-development` | CMS plugins of the project's own, with permissions and tests |
+| `documentation` | Docs for editors and developers: writing, preview, build, deploy |

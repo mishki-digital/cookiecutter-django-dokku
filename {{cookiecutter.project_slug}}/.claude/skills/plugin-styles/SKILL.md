@@ -17,7 +17,7 @@ the same specificity wins.
 | Another colour or mood, same markup | A **theme** |
 | Another arrangement, same markup | A **type** with milton's template |
 | Other or additional markup | A **type** with a template of your own |
-| Something with fields of its own | A plugin of your own in `web/apps/` |
+| Something with fields of its own | A plugin of your own (`plugin-development`) |
 
 ## Add a theme or type
 

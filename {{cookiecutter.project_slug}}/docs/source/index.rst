@@ -16,3 +16,9 @@ are built and how to use the plugins that fill them.
    :caption: Plugins
 
    content/plugins/index
+
+.. toctree::
+   :maxdepth: 2
+   :caption: For Developers
+
+   developer/index

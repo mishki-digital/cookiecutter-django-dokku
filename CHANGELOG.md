@@ -13,8 +13,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - Skills for Claude Code in the generated project (`.claude/skills/`):
   `server-setup`, `deploy`, `go-live`, `dokku-upgrade`, `postgres-upgrade`,
   `backup-restore`, `client-backups`, `server-troubleshooting`,
-  `disk-space`, `update-packages`, `scss-styles`, `wysiwyg-styles` and
-  `plugin-styles`. The template itself has `bump-template-versions`.
+  `disk-space`, `update-packages`, `scss-styles`, `wysiwyg-styles`,
+  `plugin-styles`, `plugin-development` and `documentation`. The template itself has `bump-template-versions`.
 - Nightly encrypted backups of database and media with restic
   (`server/backup.sh`; tasks `install_backups`, `run_backup`,
   `schedule_backups`, `list_backups`), and a `clear_remote_db` task.
@@ -29,6 +29,9 @@ This project adheres to [Semantic Versioning](http://semver.org/).
   editor. Tests check that every style of the editor's menu is in both
   stylesheets, and that no stylesheet uses a variable without a value. Stylelint rejects
   BEM names, also nested ones (`&__title`).
+
+- A section for developers in the generated docs (`docs/source/developer/`).
+  Every plugin of a project gets an entry there and one for editors.
 
 #### Changed
 - milton 0.3.0: responsive rules with "and lower", "and above" and "only"
