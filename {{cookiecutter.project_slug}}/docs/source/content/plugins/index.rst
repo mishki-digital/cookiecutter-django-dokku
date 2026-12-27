@@ -7,4 +7,5 @@ rows and columns, and content plugins hold text, images and more.
 .. toctree::
    :maxdepth: 2
 
+   presets
    milton/index

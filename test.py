@@ -65,6 +65,12 @@ def test_generated_project_structure(cookies):
     assert milton["tag"].startswith("v")
     assert (project_dir / "web" / "settings" / "sections" / "milton.py").is_file()
 
+    # So is plugin-presets
+    assert "plugin-presets" in pyproject["project"]["dependencies"]
+    presets = pyproject["tool"]["uv"]["sources"]["plugin-presets"]
+    assert presets["git"] == "https://github.com/mishki-digital/plugin-presets.git"
+    assert presets["tag"].startswith("v")
+
     # CMS templates
     assert (project_dir / "web" / "templates" / "cms" / "standard_with_title.html").is_file()
     assert (project_dir / "web" / "templates" / "cms" / "standard_no_title.html").is_file()

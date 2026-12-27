@@ -51,12 +51,12 @@ The packages are listed in `pyproject.toml`, their exact versions in
 | Install the docs group as well | `uv sync --group docs` |
 
 After a `uv lock` run `uv sync` to install the new versions. To move to a
-new major version (or a new milton tag), change its entry in
+new major version (or a new tag of milton or plugin-presets), change its entry in
 `pyproject.toml` and run `uv lock`.
 
 | Group | Packages | Installed by |
 |---|---|---|
-| (main) | Django, django CMS, milton, plugins, ... | everywhere |
+| (main) | Django, django CMS, milton, plugin-presets, plugins, ... | everywhere |
 | `dev` | django-debug-toolbar, black | `uv sync` |
 | `test` | pytest, pytest-django, factory-boy, django-coverage-plugin | `uv sync`, CI |
 | `docs` | Sphinx and its theme and extensions | `uv sync --group docs` |

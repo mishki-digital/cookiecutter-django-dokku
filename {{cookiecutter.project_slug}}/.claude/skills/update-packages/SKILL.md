@@ -13,10 +13,11 @@ in `uv.lock`. Never use pip and never edit `uv.lock` by hand. Work on a branch.
 ```shell
 uv tree --outdated --depth 1
 npm outdated
-git tag --list          # in a checkout of milton, or look at its releases on GitHub
+git tag --list          # in a checkout of milton or plugin-presets, or look at their tags on GitHub
 ```
 
-milton comes from git and is pinned to a tag, so uv never reports a new version.
+milton and plugin-presets come from git and are pinned to a tag, so uv never
+reports a new version.
 
 ## Small updates (within the ranges)
 
@@ -40,6 +41,7 @@ One package per commit, and django CMS separately from Django.
    no solution, its message names the package in the way. Do not override it.
 4. For milton, change `tag` under `[tool.uv.sources]` and read its CHANGELOG. Then
    run `nim milton_scss robot.nims` and `npm run build`, and commit the results.
+   For plugin-presets, change its `tag` and read its CHANGELOG.
 5. Test the migrations with real content: `nim pull_media_and_data robot.nims`
    (it replaces the local data, so ask first), then `nim update robot.nims`.
 

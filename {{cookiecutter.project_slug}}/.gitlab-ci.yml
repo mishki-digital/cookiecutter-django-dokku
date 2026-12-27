@@ -17,7 +17,7 @@ all_tests:
   stage: test
   script:
     - export DATABASE_URL=postgres://postgres:postgres@postgres:5432/{{cookiecutter.project_slug}}_db
-    # milton is installed from its git repository
+    # milton and plugin-presets are installed from their git repositories
     - apt-get update -qq && apt-get install -y -qq git > /dev/null
     - uv sync --locked
     # web/static/styles/_milton.scss must match MILTON_BREAKPOINTS

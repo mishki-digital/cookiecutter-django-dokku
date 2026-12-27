@@ -5,7 +5,8 @@ ENV PYTHONUNBUFFERED=1     UV_COMPILE_BYTECODE=1     UV_LINK_MODE=copy     UV_PR
 
 # Install the locked packages of the prod group into the image's Python, so
 # that gunicorn (Procfile) and python (app.json) find them without a venv.
-# The full python image brings git, which uv needs for milton.
+# The full python image brings git, which uv needs for milton
+# and plugin-presets.
 WORKDIR /project
 COPY pyproject.toml uv.lock /project/
 RUN uv sync --locked --no-default-groups --group prod --no-install-project

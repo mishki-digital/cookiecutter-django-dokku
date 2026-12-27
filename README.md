@@ -14,6 +14,7 @@ It installs these Python packages (`dependencies` in `pyproject.toml`):
 | [Django](https://www.djangoproject.com/) | 5.2.x (LTS) | Web framework |
 | [django CMS](https://www.django-cms.org/) | 5.1.x | Content management: pages, placeholders, toolbar |
 | [milton](https://github.com/mishki-digital/milton) | 0.3.x | Layout and content plugins: section, row, column, hero, card, slider, responsive image, collapsible |
+| [plugin-presets](https://github.com/mishki-digital/plugin-presets) | 0.1.x | Ready-made groups of plugins that editors copy into their pages |
 | djangocms-text | 1.1.x | Rich text plugin, set up with CKEditor 4 |
 | djangocms-link, -file, -video, -audio, -googlemap, -icon | latest minor | Standard django CMS content plugins |
 | djangocms-alias | 3.2.x | Content that is reused on several pages |

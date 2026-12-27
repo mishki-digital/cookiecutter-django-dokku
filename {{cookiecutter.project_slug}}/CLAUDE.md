@@ -39,6 +39,13 @@ this project.
   to style the same screens as the editors' rules; `mixins/_responsive.scss`
   takes its widths from it. CI fails while it is out of date.
 
+Ready-made groups of plugins that editors copy into their pages come from
+[plugin-presets](https://github.com/mishki-digital/plugin-presets) (app
+`plugin_presets`), installed the same way. Presets are content in the database,
+made in the CMS; the library is at `/plugin-presets/`. For previews in another page
+layout set `PLUGIN_PRESET_TEMPLATES` (see its README). A plugin with
+`child_classes` must list `PresetInsertPlugin` to offer presets inside it.
+
 A plugin of the project's own is an app in `web/apps/`, based on milton's base
 classes. Its app must be in `REDAKTOR_PERMISSIONS`, or editors cannot use it. See
 the skill `plugin-development`. Every plugin has two documentation entries, one

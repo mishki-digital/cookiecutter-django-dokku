@@ -16,6 +16,7 @@ have their own skills for that (`postgres-upgrade`, `update-packages`).
 | Python | `P/.python-version`, `P/pyproject.toml`, `P/Dockerfile`, `P/.gitlab-ci.yml`, `P/README.md`, `.github/workflows/ci.yml`, `.gitlab-ci.yml`, `README.md`, `test.py` |
 | uv | `P/Dockerfile`, `P/.gitlab-ci.yml`, `requirements-dev.txt` |
 | milton | `tag` in `P/pyproject.toml`, `README.md`; regenerate `P/web/static/styles/_milton.scss` |
+| plugin-presets | `tag` in `P/pyproject.toml`, `README.md` |
 | Python packages | `P/pyproject.toml`, `README.md` |
 | npm packages | `P/package.json` |
 

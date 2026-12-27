@@ -47,6 +47,8 @@ urlpatterns += i18n_patterns(
     path("admin/docs/", include("docs.urls")),
     path("admin/", admin.site.urls),
     path("common/", include("common.urls")),
+    # the library of plugin presets, linked in the CMS toolbar
+    path("plugin-presets/", include("plugin_presets.urls")),
     path("", include("cms.urls")),
 )
 

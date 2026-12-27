@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "djangocms_icon",
     "djangocms_attributes_field",
     "milton",
+    "plugin_presets",
     # local apps
     "common",
     "vite",

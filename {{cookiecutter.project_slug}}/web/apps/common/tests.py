@@ -153,6 +153,45 @@ class MiltonPluginTestCase(TestCase):
         self.assertIn("milton/milton.css", html)
 
 
+def test_redaktor_saves_and_inserts_a_preset(client, admin_user, redaktor_user):
+    """An editor turns a row into a preset and inserts it again (plugin-presets)."""
+    from cms.utils.urlutils import add_url_parameters, admin_reverse
+    from plugin_presets.models import PluginPreset
+
+    page = create_page(
+        title="Preset Test Page",
+        template="cms/standard_with_title.html",
+        language="en",
+        created_by=admin_user,
+    )
+    page_content = PageContent.objects.get(page=page, language="en")
+    placeholder = page_content.get_placeholders().get(slot="content")
+    row = add_plugin(placeholder, "RowPlugin", "en", columns=2)
+    add_plugin(placeholder, "ColumnPlugin", "en", target=row)
+    client.force_login(redaktor_user)
+
+    url = admin_reverse("plugin_presets_pluginpreset_create_from_content")
+    url = add_url_parameters(url, language="en", plugin=row.pk)
+    client.post(url, {"name": "Two columns", "new_category": "Layout"})
+    preset = PluginPreset.objects.get(name="Two columns")
+
+    url = add_url_parameters(
+        admin_reverse("cms_placeholder_add_plugin"),
+        placeholder_id=placeholder.pk,
+        plugin_type="PresetInsertPlugin",
+        plugin_language="en",
+        plugin_position=3,
+    )
+    client.post(url, {"preset": preset.pk})
+    plugins = placeholder.get_plugins("en").order_by("position")
+    assert [plugin.plugin_type for plugin in plugins] == ["RowPlugin", "ColumnPlugin"] * 2
+
+    # The library and the category page fit into this project's base.html
+    assert "Two columns" in client.get(reverse("plugin_presets:library")).content.decode()
+    response = client.get(preset.category.get_absolute_url())
+    assert "Two columns" in response.content.decode()
+
+
 class RedaktorGroupTestCase(TestCase):
     """Test the Redaktor group of settings/sections/permissions.py."""
 

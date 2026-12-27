@@ -12,6 +12,9 @@ REDAKTOR_PERMISSIONS = {
     "djangocms_googlemap": "__all__",
     "djangocms_icon": "__all__",
     "djangocms_alias": "__all__",
+    # "view_pluginpreset" and "add_presetinsert" are enough to use presets
+    # without changing them.
+    "plugin_presets": "__all__",
     # Third-party (specific models only)
     "filer": ["file", "folder", "image"],
     # The base plugin model is ``cmsplugin``; plugins without a model of
