@@ -42,6 +42,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
   README why it is recommended.
 
 #### Changed
+- The project slug must not contain dots: cron would ignore the project's backup
+  schedule. The suggested slug leaves them out.
 - milton 0.3.0: responsive rules with "and lower", "and above" and "only"
   on every plugin; milton writes their CSS into the page.
 

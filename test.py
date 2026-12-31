@@ -315,3 +315,14 @@ def test_failed_backups_are_noticed(cookies, tmp_path):
     assert execute("backup.sh", "check").returncode == 0
     assert pings.read_text() == ""
     assert "last check of the backups failed" not in status()
+
+
+def test_slug_without_dots(cookies):
+    """cron ignores files with a dot in their name, such as the backup schedule."""
+    result = cookies.bake(extra_context={"project_name": "client.de"})
+    assert result.exit_code == 0
+    assert result.project_path.name == "clientde"
+
+    result = cookies.bake(extra_context={"project_slug": "client.de"})
+    assert result.exit_code != 0
+    assert result.project_path is None
