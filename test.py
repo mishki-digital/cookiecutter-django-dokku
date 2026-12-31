@@ -1,6 +1,10 @@
+import os
 import re
 import subprocess
+import sys
 import tomllib
+
+import pytest
 import yaml
 
 
@@ -169,3 +173,145 @@ def test_generated_skills(cookies):
         cwd=project_dir, capture_output=True, text=True,
     ).stdout.split()
     assert ignored == [".claude/settings.local.json"]
+
+
+FAKE_RESTIC = """#!/bin/bash
+[ "$AWS_SECRET_ACCESS_KEY" = "right secret" ] || { echo "Access Denied."; exit 1; }
+[ "$1" = init ] && { touch "$FAKE_REPOSITORY"; exit 0; }
+[ -f "$FAKE_REPOSITORY" ] || { echo "The specified key does not exist."; exit 1; }
+[ "$RESTIC_PASSWORD" = 'pass $word' ] || { echo "wrong password or no key found"; exit 1; }
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the script runs on the Linux server")
+def test_configure_backups(cookies, tmp_path):
+    """The settings of the backups are saved only after they have worked."""
+    result = cookies.bake(extra_context={"project_name": "backuptest"})
+    assert result.exit_code == 0
+
+    server = result.project_path / "server"
+    settings = tmp_path / "backup.env"
+    settings.write_text((server / "backup.env.example").read_text())
+    before = settings.read_text()
+    restic = tmp_path / "restic"
+    restic.write_text(FAKE_RESTIC)
+    restic.chmod(0o755)
+
+    def configure(*answers):
+        return subprocess.run(
+            ["bash", str(server / "backup.sh"), "configure", "live"],
+            input="".join(f"{answer}\n" for answer in answers),
+            env={
+                "PATH": f"{tmp_path}:{os.environ['PATH']}",
+                "BACKUP_ENV_FILE": str(settings),
+                "FAKE_REPOSITORY": str(tmp_path / "repository"),
+            },
+            capture_output=True, text=True,
+        )
+
+    def saved(name):
+        return subprocess.run(
+            ["bash", "-c", f'source "{settings}"; printf %s "${name}"'], capture_output=True, text=True,
+        ).stdout
+
+    url = "https://my-bucket.fsn1.your-objectstorage.com"
+    password = "pass $word"
+
+    # A wrong key: nothing is saved
+    run = configure(url, "", "", "KEY", "wrong", password, password, "")
+    assert run.returncode == 1 and "Nothing was saved" in run.stderr
+    assert settings.read_text() == before
+
+    # A new repository
+    run = configure(url, "", "", "KEY", "right secret", password, password, "", "yes")
+    assert run.returncode == 0, run.stderr
+    assert "right secret" not in run.stdout + run.stderr
+    assert saved("RESTIC_REPOSITORY") == "s3:https://fsn1.your-objectstorage.com/my-bucket/backuptest/live"
+    assert saved("AWS_DEFAULT_REGION") == "fsn1"
+    assert saved("AWS_SECRET_ACCESS_KEY") == "right secret"
+    assert saved("RESTIC_PASSWORD") == password
+    assert saved("KEEP_DAILY") == "7"
+    assert settings.stat().st_mode & 0o777 == 0o600
+
+    # Enter keeps every value, and a second password is refused
+    before = settings.read_text()
+    assert configure("", "", "", "", "").returncode == 0
+    assert settings.read_text() == before
+    run = configure("", "", "", "other", "other", "")
+    assert run.returncode == 1 and "not their password" in run.stderr
+    assert settings.read_text() == before
+
+
+BACKUP_STUBS = {
+    "restic": '#!/bin/bash\n[ "$1" != "$FAIL" ] || { echo "$1 failed" >&2; exit 1; }\n',
+    "dokku": '#!/bin/bash\n[ "$1" != postgres:export ] || echo PGDMP\n',
+    "docker": "#!/bin/bash\n",
+    "curl": '#!/bin/bash\necho "${@: -1}" >>"$PINGS"\n',
+}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the scripts run on the Linux server")
+def test_failed_backups_are_noticed(cookies, tmp_path):
+    """Failures reach the monitor, and the status counts successful uploads only."""
+    result = cookies.bake(extra_context={"project_name": "backuptest"})
+    assert result.exit_code == 0
+
+    server = result.project_path / "server"
+    storage = tmp_path / "storage"
+    (storage / "media").mkdir(parents=True)
+    settings = tmp_path / "backup.env"
+    settings.write_text(
+        f"STORAGE={storage}\nRESTIC_REPOSITORY=s3:x\nRESTIC_PASSWORD=x\nHEALTHCHECK_URL=https://monitor/id\n"
+    )
+    cron = tmp_path / "cron"
+    cron.mkdir()
+    (cron / "backuptest-backup").touch()
+    pings = tmp_path / "pings"
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    for name, script in BACKUP_STUBS.items():
+        (stubs / name).write_text(script)
+        (stubs / name).chmod(0o755)
+
+    def execute(script, *args, fail=""):
+        pings.write_text("")
+        return subprocess.run(
+            ["bash", str(server / script), *args],
+            env={
+                "PATH": f"{stubs}:{os.environ['PATH']}",
+                "BACKUP_ENV_FILE": str(settings),
+                "CRON_DIR": str(cron),
+                "PINGS": str(pings),
+                "FAIL": fail,
+            },
+            capture_output=True, text=True,
+        )
+
+    def status():
+        return execute("status.sh", "backuptest", str(storage), "example.com").stdout
+
+    # The database is exported, but the upload fails
+    assert execute("backup.sh", "run", fail="backup").returncode != 0
+    assert pings.read_text() == "https://monitor/id/fail\n"
+    assert (storage / "backups" / "scheduled" / "database.dump").is_file()
+    assert "No backup has reached the storage yet" in status()
+
+    run = execute("backup.sh", "run")
+    assert run.returncode == 0, run.stderr
+    assert pings.read_text() == "https://monitor/id\n"
+    assert "last upload 0 hours ago" in status()
+
+    # A later failure does not make the last upload look newer
+    marker = storage / "backups" / "scheduled" / "last-upload"
+    old = marker.stat().st_mtime - 40 * 3600
+    os.utime(marker, (old, old))
+    assert execute("backup.sh", "run", fail="backup").returncode != 0
+    assert "last successful backup is 40 hours old" in status()
+
+    # The weekly check: an alert when it fails, silence when it is fine
+    assert execute("backup.sh", "check", fail="check").returncode != 0
+    assert pings.read_text() == "https://monitor/id/fail\n"
+    assert "last check of the backups failed" in status()
+    assert execute("backup.sh", "check").returncode == 0
+    assert pings.read_text() == ""
+    assert "last check of the backups failed" not in status()

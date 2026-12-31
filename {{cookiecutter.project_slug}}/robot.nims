@@ -429,7 +429,15 @@ task install_backups, "install the backup script and its settings file on the se
     # Never overwrite settings that are already filled in.
     run(&"test -f {settingsFile} || install -m 600 {settingsFile}.example {settingsFile}")
     run(&"sed -i 's|^STORAGE=.*|STORAGE={storage}|' {settingsFile}")
-    echo &"Next: fill in {settingsFile} on the server, then nim run_backup robot.nims {envName}"
+    echo &"Next: nim configure_backups robot.nims {envName}"
+
+
+task configure_backups, "enter the storage address, keys and password of the backups":
+    ## The server asks the questions, so no key or password is a part of a
+    ## command, of this machine's history or of the project.
+    requireNoExtraArgs()
+    run(&"{slug}-backup configure {envName}")
+    echo &"Next: nim run_backup robot.nims {envName}"
 
 
 task run_backup, "back up the remote database and media now":

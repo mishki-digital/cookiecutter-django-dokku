@@ -245,7 +245,7 @@ insecure key from `settings/local.py`.
 | `deploy_media_and_data` | Replace the server's media and database with the local ones; asks for the environment's name and keeps an export of the old database on the server |
 | `transfer` | Copy media and database from one server to another, with the same safeguards: `nim transfer robot.nims dev live` |
 | `clear_remote_db` | Empty the server's database; asks for the environment's name and keeps an export |
-| `install_backups`, `run_backup`, `schedule_backups`, `list_backups` | Nightly backups of database and media to a storage elsewhere (`server/`), set up in this order |
+| `install_backups`, `configure_backups`, `run_backup`, `schedule_backups`, `list_backups` | Nightly backups of database and media to a storage elsewhere (`server/`), set up in this order. `configure_backups` asks for the storage address, keys and password, tries them out and saves them on the server |
 | `start`, `database`, `stop`, `update`, `create_superuser` | Local database, migrations and admin user |
 | `create_local_backup`, `import_local_backup`, `drop_local_db` | Local database dumps |
 

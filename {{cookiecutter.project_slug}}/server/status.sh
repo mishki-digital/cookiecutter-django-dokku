@@ -63,7 +63,7 @@ show_apps() {
 }
 
 show_app() {
-  local up service answer cert expires days dump age
+  local up service answer cert expires days state age
   echo
   echo "App $APP"
 
@@ -100,17 +100,20 @@ show_app() {
     *) warn "$DOMAIN answers with ${answer%% *}" ;;
   esac
 
-  # Written by server/backup.sh in every run
-  dump="$STORAGE/backups/scheduled/database.dump"
-  if [ ! -f "/etc/cron.d/$APP-backup" ]; then
+  # Written by server/backup.sh, last-upload only after a successful upload
+  state="$STORAGE/backups/scheduled"
+  if [ ! -f "${CRON_DIR:-/etc/cron.d}/$APP-backup" ]; then
     row Backup "no scheduled backups"
-  elif [ ! -f "$dump" ]; then
-    row Backup "scheduled, none yet"
-    warn "The scheduled backup has not run yet"
+  elif [ ! -f "$state/last-upload" ]; then
+    row Backup "scheduled, no successful upload yet"
+    warn "No backup has reached the storage yet: nim run_backup (after an update of the script: nim install_backups first)"
   else
-    age=$((($(date +%s) - $(stat -c %Y "$dump")) / 3600))
-    row Backup "last export $age hours ago"
-    [ "$age" -le 30 ] || warn "The last scheduled backup is $age hours old"
+    age=$((($(date +%s) - $(stat -c %Y "$state/last-upload")) / 3600))
+    row Backup "last upload $age hours ago"
+    [ "$age" -le 30 ] || warn "The last successful backup is $age hours old. See: journalctl -t $APP-backup"
+  fi
+  if [ -f "$state/check-failed" ]; then
+    warn "The last check of the backups failed. See: journalctl -t $APP-backup"
   fi
 }
 

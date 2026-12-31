@@ -20,6 +20,10 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - Nightly encrypted backups of database and media with restic
   (`server/backup.sh`; tasks `install_backups`, `run_backup`,
   `schedule_backups`, `list_backups`), and a `clear_remote_db` task.
+- `nim configure_backups` asks for the storage address, keys and password of the
+  backups on the server, tries them out and saves them there.
+- `nim status` shows the last backup that reached the storage. A failed weekly
+  check of the backups is reported to the monitor and shown there, too.
 - `nim status` shows memory, disk, load, running apps and the state of this app
   (`server/status.sh`), and warns about what needs attention. `nim deploy`
   shows it as well, also when the deploy fails.

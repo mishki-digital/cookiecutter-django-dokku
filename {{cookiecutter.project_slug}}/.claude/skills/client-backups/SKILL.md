@@ -33,19 +33,34 @@ they are in the same account and restore only the whole server.
 
 ```shell
 nim install_backups robot.nims live
+nim configure_backups robot.nims live
 ```
 
-Then **the user** fills in `/etc/{{ cookiecutter.project_slug }}-backup.env` on the server. Do not
-ask for the values in the chat, and do not print the file.
+`configure_backups` asks questions, so **the user** runs it in their own
+terminal. Do not ask for the values in the chat, do not pipe them in, and do not
+print `/etc/{{ cookiecutter.project_slug }}-backup.env`, where they are saved.
 
-- `RESTIC_PASSWORD`: a long random one (`openssl rand -base64 32`). **Keep a copy
-  in a password manager.** Without it no backup can ever be read, and the copy on
-  the server is gone when the server is.
-- The access key should be allowed to use this one bucket only.
+| Question | Answer |
+|---|---|
+| Storage address | Hetzner: `fsn1`, `nbg1`, `hel1` or the bucket's URL. Other S3: the `https://` address. SFTP: `sftp:user@host:/folder` |
+| Bucket | One that exists already; it is not created |
+| Folder in the bucket | Enter for `{{ cookiecutter.project_slug }}/<environment>`. Each is a separate backup with its own password, so projects can share a bucket. Never use one folder for two |
+| Access key, secret key | A key that is allowed to use this one bucket only. The secret is not shown |
+| Backup password | Enter creates a new one and shows it once |
+| Monitor URL | Optional, see below |
+
+The answers are tried out before they are saved. If something is wrong, nothing
+changes. Run the task again to change a single value, such as a new key: Enter
+keeps the others.
+
+- **Keep the backup password in a password manager.** Without it no backup can
+  ever be read, and the copy on the server is gone when the server is. It cannot
+  be changed with this task once there are backups.
 - For SFTP, root on the server needs an SSH key that the storage accepts, and has
   to connect once by hand to accept the host key.
-- `HEALTHCHECK_URL`: recommended. A monitor that expects a ping every day also
-  notices when the server or cron is not running at all.
+- The monitor URL is recommended. A monitor that expects a ping every day also
+  notices when the server or cron is not running at all. It also gets an alert
+  when a backup or the weekly check fails.
 
 ## 3. First run, then the schedule
 
@@ -86,8 +101,8 @@ note the date and result for the client.
 4. Media: `rsync -a /root/restore<storage>/media/ <storage>/media/`
 
 If the server itself is lost: set up a new one (`server-setup`) and deploy, run
-`nim install_backups`, fill in the same repository and password, and start at
-step 1. The code comes from git.
+`nim install_backups` and `nim configure_backups` with the same storage, folder
+and password, and start at step 1. The code comes from git.
 
 ## Checking an existing setup
 
@@ -96,7 +111,8 @@ nim list_backups robot.nims live
 ssh root@<ip> "cat /etc/cron.d/{{ cookiecutter.project_slug }}-backup; journalctl -t {{ cookiecutter.project_slug }}-backup -n 40 --no-pager; df -h"
 ```
 
-The newest backup should be less than a day old. A list that looks right does
+`nim status` shows the time of the last successful upload, and warns when it is
+too old or the weekly check failed. The newest backup should be less than a day old. A list that looks right does
 not replace the restore test.
 
 ## Only the database?
