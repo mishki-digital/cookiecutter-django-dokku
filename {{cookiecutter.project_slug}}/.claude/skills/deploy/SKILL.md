@@ -52,8 +52,11 @@ nim deploy_docs robot.nims     # only if docs/ or the milton version changed
 The task shows memory and disk first, and the full `nim status` at the end. If a
 line with `!` about disk or memory appears at the start, tell the user.
 
-If the build, a migration or the start of the container fails, Dokku keeps the
-old version online. Read the output from the first error down; `dokku
+Before Dokku switches over, it opens `/health/` in the new container (`app.json`),
+which needs working settings, `urls.py` and database.
+
+If the build, a migration, the start of the container or this check fails, Dokku
+keeps the old version online. Read the output from the first error down; `dokku
 logs:failed {{ cookiecutter.project_slug }}` on the server shows it again.
 
 ## After

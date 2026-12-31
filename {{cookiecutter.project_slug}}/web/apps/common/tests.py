@@ -1,7 +1,10 @@
+from unittest.mock import patch
+
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
-from django.test import TestCase
+from django.db import OperationalError
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.contrib.auth.models import User
 from django.contrib.sites.models import Site
@@ -33,6 +36,33 @@ class DjangoSetupTestCase(TestCase):
         # Test if we can perform a simple database query
         users = User.objects.all()
         self.assertIsNotNone(users)
+
+
+class HealthCheckTestCase(TestCase):
+    """/health/ is asked by Dokku during a deploy, see app.json."""
+
+    def test_ok(self):
+        response = self.client.get("/health/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"ok")
+
+    @override_settings(ALLOWED_HOSTS=["example.com"])
+    def test_any_host(self):
+        # Dokku calls the container by its ip
+        response = self.client.get("/health/", headers={"host": "172.17.0.5:5000"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_database_down(self):
+        with patch("common.middleware.connection.cursor", side_effect=OperationalError("secret")):
+            response = self.client.get("/health/")
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn(b"secret", response.content)
+
+    @override_settings(ROOT_URLCONF="does_not_exist")
+    def test_broken_urls(self):
+        # Without urls Django cannot even show its error page
+        with self.assertRaises(ModuleNotFoundError):
+            self.client.get("/health/")
 
 
 class CMSPageTestCase(TestCase):

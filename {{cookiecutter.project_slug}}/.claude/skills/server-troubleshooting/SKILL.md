@@ -38,6 +38,7 @@ down, look at the disk, nginx (`nginx -t`) and Docker, not at the app.
 | `git push` refused: public key | Your key is not known to Dokku | `nim add_ssh_key robot.nims <env>` |
 | Deploy fails at `uv sync --locked` | `uv.lock` does not match `pyproject.toml` | `uv lock`, commit |
 | `no space left on device`, or `nim status` warns about the disk | Old images, build cache, dumps or logs | `disk-space` skill |
+| Deploy fails at the check of `/health/` | The new release does not start, has an error in `urls.py`, or cannot reach the database. The old version stays online | `dokku logs:failed {{ cookiecutter.project_slug }}` on the server |
 | Build is killed | Not enough memory | `free -m`, `dmesg`; add swap |
 | Deploy hangs or says it is locked | An earlier deploy was interrupted | Make sure none is running, then `dokku apps:unlock {{ cookiecutter.project_slug }}` |
 

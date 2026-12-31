@@ -238,7 +238,7 @@ insecure key from `settings/local.py`.
 | `set_secret_key` | Give the app a new Django secret key; logs every user out |
 | `localinit` | Add the git remote of the environment |
 | `deploy` | Push the environment's `branch` to its dokku app; shows memory and disk before, and the full status after |
-| `status` | Memory, disk, load, running apps, and this app's containers, database, certificate, response and last backup. Lines with `!` need attention |
+| `status` | Memory, disk, load, running apps, and this app's containers, database, certificate, response, last backup and monitoring. Lines with `!` need attention |
 | `manage`, `logs_web`, `create_remote_superuser`, `freeze`, `prune` | Work on the running app |
 | `create_backup` | Export the server's database and download it to `data/backups` |
 | `pull_media_and_data` | Replace the local media and database with the server's |
@@ -264,6 +264,7 @@ type the name, e.g. `/deploy`. They are readable as checklists without it, too.
 | `go-live` | Moving a staging site with its content to the client's live server |
 | `backup-restore` | Backups, restoring, copying data, moving to another server |
 | `client-backups` | Nightly encrypted backups of database and media, and restore tests |
+| `monitoring` | Have the central monitoring watch the site and its server |
 | `server-troubleshooting` | Finding the cause when the site is down or broken |
 | `disk-space` | What fills the server's disk, and what can be deleted safely |
 | `update-packages` | Python and npm packages, the Python version |
