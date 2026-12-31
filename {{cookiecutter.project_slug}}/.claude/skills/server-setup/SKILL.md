@@ -126,6 +126,8 @@ Then tell the user what is still open:
 
 - **Backups.** Nothing is backed up automatically. Offer to set it up with the
   `client-backups` skill.
+- **Monitoring.** Nobody is told when the site or the server fails, until both are
+  added to the monitoring. Offer to do it with the `monitoring` skill.
 - **Email.** `EMAIL_HOST` and the other email settings in
   `web/settings/base.py` are empty, so Django cannot send error mails yet.
 - **SSH.** Turning off password logins is recommended. Ask first, and keep one

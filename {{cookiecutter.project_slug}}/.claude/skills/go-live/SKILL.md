@@ -96,8 +96,9 @@ The dump contains everything, including things that are wrong on live:
 5. Open pages in every language, look at images, send each form, log in as an
    editor and save a page.
 6. Set up backups **on launch day** (`client-backups` skill).
-7. Staging stays, but should not be found by search engines.
-8. Delete `data/transfer/` locally. It is a copy of the client's data.
+7. Add the server and the live domain to the monitoring (`monitoring` skill).
+8. Staging stays, but should not be found by search engines.
+9. Delete `data/transfer/` locally. It is a copy of the client's data.
 
 On a server that belongs to the client, agree who does system updates and who
 has access.

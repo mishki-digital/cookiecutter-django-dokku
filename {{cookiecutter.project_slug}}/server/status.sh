@@ -117,6 +117,31 @@ show_app() {
   fi
 }
 
+# Checks by Gatus are in the app's access log, under its name.
+show_monitoring() {
+  local agent log="/var/log/nginx/$APP-access.log" last="" age site="website not checked"
+  agent=$(docker ps --format '{{.Image}}' | grep -c beszel-agent)
+
+  if [ -f "$log" ]; then
+    # [31/Dec/2026:09:15:00 +0100] -> 31 Dec 2026 09:15:00 +0100
+    last=$(tail -n 20000 "$log" | grep -F '"Gatus/' | tail -n 1 |
+      sed -E 's|^[^[]*\[([0-9]+)/([A-Za-z]+)/([0-9]+):([^]]+)\].*|\1 \2 \3 \4|')
+  fi
+  if [ -n "$last" ]; then
+    age=$((($(date +%s) - $(date -d "$last" +%s)) / 60))
+    site="website last checked $age minutes ago"
+  fi
+  if [ "$agent" -gt 0 ]; then
+    row Monitoring "server watched, $site"
+  else
+    row Monitoring "server not watched, $site"
+    warn "No monitoring agent on this server (skill: monitoring)"
+  fi
+  if [ -z "$last" ] || [ "$age" -gt 15 ]; then
+    warn "The monitoring does not check $DOMAIN (skill: monitoring)"
+  fi
+}
+
 main() {
   APP="$1" STORAGE="$2" DOMAIN="$3"
   echo
@@ -124,6 +149,7 @@ main() {
   if [ "${4:-}" != brief ]; then
     show_apps
     show_app
+    show_monitoring
   fi
   echo
   if [ "${#WARNINGS[@]}" -eq 0 ]; then

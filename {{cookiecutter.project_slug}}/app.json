@@ -5,6 +5,17 @@
       "postdeploy": "python /web/manage.py collectstatic --noinput"
     }
   },
+  "healthchecks": {
+    "web": [
+      {
+        "type": "startup",
+        "name": "Django and database",
+        "path": "/health/",
+        "timeout": 30,
+        "attempts": 5
+      }
+    ]
+  },
   "formation": {
     "web": {
       "quantity": 1

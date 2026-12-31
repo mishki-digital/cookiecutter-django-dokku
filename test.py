@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import subprocess
@@ -91,6 +92,22 @@ def test_generated_project_structure(cookies):
 
     # Conftest for pytest fixtures
     assert (project_dir / "web" / "conftest.py").is_file()
+
+
+def test_deploy_health_check(cookies):
+    """Dokku asks /health/, which the first middleware answers for any host."""
+    result = cookies.bake(extra_context={"project_name": "healthtest"})
+    assert result.exit_code == 0
+
+    app = json.loads((result.project_path / "app.json").read_text())
+    (check,) = app["healthchecks"]["web"]
+    assert check["type"] == "startup"
+
+    middleware = (result.project_path / "web" / "apps" / "common" / "middleware.py").read_text()
+    assert f'path = "{check["path"]}"' in middleware
+    settings = (result.project_path / "web" / "settings" / "base.py").read_text()
+    first = re.search(r'MIDDLEWARE = \[\s*(?:#.*\s*)*"([^"]+)"', settings).group(1)
+    assert first == "common.middleware.HealthCheckMiddleware"
 
 
 def test_generated_gitlab_ci_is_valid_yaml(cookies):
